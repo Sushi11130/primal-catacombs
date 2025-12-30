@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire - The Circles of Silence</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #1c1c1c;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #2b2b2b;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d4af37;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #333;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .question h3 {
+            margin-top: 0;
+            color: #d4af37;
+        }
+
+        .question.required h3::after {
+            content: " *";
+            color: #ff6b6b;
+        }
+
+        .question input[type="text"],
+        .question textarea,
+        .question select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #444;
+            color: #eee;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .question textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .rating {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .rating label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .rating label:hover {
+            background: #555;
+        }
+
+        .rating input[type="radio"] {
+            display: none;
+        }
+
+        .rating input[type="radio"]:checked + span {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        .options {
+            margin-top: 10px;
+        }
+
+        .option {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #8a6d3b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #b08b4f;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #d4af37;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Questionnaire d'Évaluation</h1>
+
+        <div id="success-message" class="success-message">
+            Merci ! Vos réponses ont été enregistrées avec succès.
+        </div>
+
+        <div id="error-message" class="error-message">
+            Une erreur s'est produite. Veuillez réessayer.
+        </div>
+
+        <div id="loading" class="loading">
+            Chargement du questionnaire...
+        </div>
+
+        <form id="questionnaire-form" style="display: none;">
+            <div id="questions-container">
+                <!-- Les questions seront chargées ici -->
+            </div>
+
+            <button type="submit">Soumettre mes réponses</button>
+        </form>
+
+        <a href="/dashboard.html" class="back-link">← Retour au dashboard</a>
+    </div>
+
+    <script>
+        let questions = [];
+
+        // Fonctions utilitaires
+        function showSuccess() {
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        // Récupérer l'ID du questionnaire depuis l'URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const questionnaireId = window.location.pathname.split('/').pop();
+
+        if (!questionnaireId || isNaN(questionnaireId)) {
+            showError('Questionnaire non trouvé');
+            // Ne pas utiliser return au niveau global
+        }
+
+        // Charger les questions du questionnaire spécifique
+        async function loadQuestions() {
+            console.log('Chargement des questions pour questionnaire ID:', questionnaireId);
+            try {
+                const response = await fetch(`/questionnaire/${questionnaireId}/questions`);
+                console.log('Réponse reçue:', response.status, response.statusText);
+
+                if (response.ok) {
+                    questions = await response.json();
+                    console.log('Questions reçues:', questions);
+                    renderQuestions();
+                } else if (response.status === 401) {
+                    // L'utilisateur n'est pas connecté, rediriger vers la connexion
+                    const data = await response.json();
+                    console.log('Erreur 401:', data);
+                    if (data.error === 'auth_required') {
+                        showError('Vous devez être connecté pour accéder à ce questionnaire. <a href="/login.html" style="color: #d4af37;">Se connecter</a>');
+                    } else {
+                        showError('Accès non autorisé');
+                    }
+                } else if (response.status === 404) {
+                    console.log('Questionnaire non trouvé');
+                    showError('Questionnaire non trouvé ou inactif');
+                } else {
+                    const errorText = await response.text();
+                    console.log('Erreur autre:', errorText);
+                    showError('Erreur de chargement du questionnaire: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                showError('Erreur de connexion: ' + error.message);
+            }
+        }
+
+        // Afficher les questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+
+            if (questions.length === 0) {
+                showError('Ce questionnaire ne contient aucune question pour le moment.');
+                return;
+            }
+
+            container.innerHTML = '';
+
+            questions.forEach(question => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = `question ${question.required ? 'required' : ''}`;
+
+                let inputHtml = '';
+
+                switch (question.question_type) {
+                    case 'text':
+                        inputHtml = `
+                            <input type="text" name="question_${question.id}" ${question.required ? 'required' : ''}>
+                        `;
+                        break;
+
+                    case 'textarea':
+                        inputHtml = `
+                            <textarea name="question_${question.id}" ${question.required ? 'required' : ''}></textarea>
+                        `;
+                        break;
+
+                    case 'multiple_choice':
+                        const options = JSON.parse(question.options || '[]');
+                        inputHtml = '<div class="options">';
+                        options.forEach((option, index) => {
+                            inputHtml += `
+                                <label class="option">
+                                    <input type="radio" name="question_${question.id}" value="${option}" ${question.required ? 'required' : ''}>
+                                    ${option}
+                                </label>
+                            `;
+                        });
+                        inputHtml += '</div>';
+                        break;
+
+                    case 'rating':
+                        inputHtml = '<div class="rating">';
+                        for (let i = 1; i <= 5; i++) {
+                            inputHtml += `
+                                <label>
+                                    <input type="radio" name="question_${question.id}" value="${i}" ${question.required ? 'required' : ''}>
+                                    <span>${i}</span>
+                                </label>
+                            `;
+                        }
+                        inputHtml += '</div>';
+                        break;
+                }
+
+                questionDiv.innerHTML = `
+                    <h3>${question.question_text}</h3>
+                    ${inputHtml}
+                `;
+
+                container.appendChild(questionDiv);
+            });
+
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('questionnaire-form').style.display = 'block';
+        }
+
+        // Soumettre le questionnaire
+        document.getElementById('questionnaire-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const responses = [];
+            questions.forEach(question => {
+                const inputs = document.querySelectorAll(`input[name="question_${question.id}"]:checked, input[name="question_${question.id}"]:not(:checked), textarea[name="question_${question.id}"], input[name="question_${question.id}"][type="text"]`);
+
+                inputs.forEach(input => {
+                    if (input.type === 'radio' || input.type === 'checkbox') {
+                        if (input.checked) {
+                            responses.push({
+                                question_id: question.id,
+                                response_text: input.value,
+                                response_value: question.question_type === 'rating' ? parseInt(input.value) : null
+                            });
+                        }
+                    } else if (input.value.trim()) {
+                        responses.push({
+                            question_id: question.id,
+                            response_text: input.value,
+                            response_value: null
+                        });
+                    }
+                });
+            });
+
+            try {
+                const response = await fetch(`/questionnaire/${questionnaireId}/responses`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ responses })
+                });
+
+                if (response.ok) {
+                    showSuccess();
+                    document.getElementById('questionnaire-form').style.display = 'none';
+                } else {
+                    showError('Erreur lors de l\'enregistrement');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur de connexion');
+            }
+        });
+
+        function showSuccess() {
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        // Charger les questions au démarrage
+        loadQuestions();
+    </script>
+</body>
+</html>

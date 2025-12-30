@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration Questionnaire - The Circles of Silence</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #1c1c1c;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d4af37;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #444;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #2b2b2b;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #8a6d3b;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: #2b2b2b;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .responses-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .responses-table th,
+        .responses-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        .responses-table th {
+            background: #333;
+            color: #d4af37;
+        }
+
+        .responses-table tr:hover {
+            background: #333;
+        }
+
+        .view-responses-btn {
+            background: #8a6d3b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .view-responses-btn:hover {
+            background: #b08b4f;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .modal-content {
+            background-color: #2b2b2b;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 8px;
+            color: #eee;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: white;
+        }
+
+        .response-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .response-item h4 {
+            margin-top: 0;
+            color: #d4af37;
+        }
+
+        .response-item p {
+            margin: 5px 0;
+            color: #ccc;
+        }
+
+        .rating-display {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .questions-section {
+            margin-top: 30px;
+        }
+
+        .question-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-info h4 {
+            margin: 0 0 5px 0;
+            color: #d4af37;
+        }
+
+        .question-info p {
+            margin: 0;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .add-question-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: #333;
+            border-radius: 8px;
+        }
+
+        .add-question-form h3 {
+            margin-top: 0;
+            color: #d4af37;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #444;
+            color: #eee;
+        }
+
+        .form-group textarea {
+            height: 60px;
+            resize: vertical;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            color: #ccc;
+            padding: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ Administration du Questionnaire</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('responses')">Réponses</button>
+            <button class="tab" onclick="showTab('questions')">Questions</button>
+        </div>
+
+        <!-- Onglet Réponses -->
+        <div id="responses-tab" class="tab-content active">
+            <h2>Réponses des membres</h2>
+            <div id="responses-loading" class="loading">Chargement des réponses...</div>
+            <table id="responses-table" class="responses-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Pseudo</th>
+                        <th>Prénom</th>
+                        <th>Nom</th>
+                        <th>Rôle</th>
+                        <th>Dernière réponse</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="responses-body">
+                </tbody>
+            </table>
+            <div id="no-responses" class="no-data" style="display: none;">Aucune réponse reçue pour le moment.</div>
+        </div>
+
+        <!-- Onglet Questions -->
+        <div id="questions-tab" class="tab-content">
+            <h2>Gestion des Questions</h2>
+
+            <div class="add-question-form">
+                <h3>Ajouter une question</h3>
+                <form id="add-question-form">
+                    <div class="form-group">
+                        <label for="question-text">Question *</label>
+                        <textarea id="question-text" name="question_text" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="question-type">Type de question *</label>
+                        <select id="question-type" name="question_type" required>
+                            <option value="text">Texte court</option>
+                            <option value="textarea">Texte long</option>
+                            <option value="multiple_choice">Choix multiple</option>
+                            <option value="rating">Évaluation (1-5)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="options-group" style="display: none;">
+                        <label for="question-options">Options (une par ligne)</label>
+                        <textarea id="question-options" name="options" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="question-required" name="required" checked> Question obligatoire
+                        </label>
+                    </div>
+
+                    <button type="submit" class="add-btn">Ajouter la question</button>
+                </form>
+            </div>
+
+            <div class="questions-section">
+                <h3>Questions existantes</h3>
+                <div id="questions-loading" class="loading">Chargement des questions...</div>
+                <div id="questions-list"></div>
+                <div id="no-questions" class="no-data" style="display: none;">Aucune question créée.</div>
+            </div>
+        </div>
+
+        <a href="/dashboard.html" class="back-link">← Retour au dashboard</a>
+    </div>
+
+    <!-- Modal pour voir les réponses détaillées -->
+    <div id="responses-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title">Réponses détaillées</h2>
+            <div id="modal-content">
+                <!-- Les réponses seront chargées ici -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'responses';
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            document.querySelector(`[onclick="showTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+
+            currentTab = tab;
+
+            if (tab === 'responses') {
+                loadResponses();
+            } else if (tab === 'questions') {
+                loadQuestions();
+            }
+        }
+
+        // Charger les réponses
+        async function loadResponses() {
+            document.getElementById('responses-loading').style.display = 'block';
+            document.getElementById('responses-table').style.display = 'none';
+            document.getElementById('no-responses').style.display = 'none';
+
+            try {
+                const response = await fetch('/questionnaire/admin/responses');
+                if (response.ok) {
+                    const users = await response.json();
+                    displayResponses(users);
+                } else {
+                    document.getElementById('responses-loading').innerHTML = 'Erreur de chargement';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('responses-loading').innerHTML = 'Erreur de connexion';
+            }
+        }
+
+        function displayResponses(users) {
+            document.getElementById('responses-loading').style.display = 'none';
+
+            if (users.length === 0) {
+                document.getElementById('no-responses').style.display = 'block';
+                return;
+            }
+
+            const tbody = document.getElementById('responses-body');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.pseudo || 'N/A'}</td>
+                    <td>${user.firstname || 'N/A'}</td>
+                    <td>${user.lastname || 'N/A'}</td>
+                    <td>${user.role}</td>
+                    <td>${new Date(user.last_response).toLocaleString()}</td>
+                    <td><button class="view-responses-btn" onclick="viewUserResponses(${user.id})">Voir réponses</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('responses-table').style.display = 'table';
+        }
+
+        // Voir les réponses détaillées d'un utilisateur
+        async function viewUserResponses(userId) {
+            try {
+                const response = await fetch(`/questionnaire/admin/responses/${userId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    showResponsesModal(data);
+                } else {
+                    alert('Erreur de chargement des réponses');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        function showResponsesModal(data) {
+            const modal = document.getElementById('responses-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+
+            title.textContent = `Réponses de ${data.user.pseudo} (${data.user.firstname} ${data.user.lastname})`;
+            content.innerHTML = '';
+
+            if (data.responses.length === 0) {
+                content.innerHTML = '<p>Aucune réponse trouvée.</p>';
+            } else {
+                data.responses.forEach(response => {
+                    const div = document.createElement('div');
+                    div.className = 'response-item';
+
+                    let responseDisplay = '';
+                    if (response.question_type === 'rating') {
+                        responseDisplay = `<span class="rating-display">${'★'.repeat(response.response_value)}</span> (${response.response_value}/5)`;
+                    } else {
+                        responseDisplay = response.response_text || 'Aucune réponse';
+                    }
+
+                    div.innerHTML = `
+                        <h4>${response.question_text}</h4>
+                        <p><strong>Réponse:</strong> ${responseDisplay}</p>
+                        <p><em>Envoyé le ${new Date(response.submitted_at).toLocaleString()}</em></p>
+                    `;
+                    content.appendChild(div);
+                });
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('responses-modal').style.display = 'none';
+        }
+
+        // Charger les questions
+        async function loadQuestions() {
+            document.getElementById('questions-loading').style.display = 'block';
+
+            try {
+                const response = await fetch('/questionnaire/admin/questions');
+                if (response.ok) {
+                    const questions = await response.json();
+                    displayQuestions(questions);
+                } else {
+                    document.getElementById('questions-loading').innerHTML = 'Erreur de chargement';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('questions-loading').innerHTML = 'Erreur de connexion';
+            }
+        }
+
+        function displayQuestions(questions) {
+            document.getElementById('questions-loading').style.display = 'none';
+
+            const container = document.getElementById('questions-list');
+
+            if (questions.length === 0) {
+                document.getElementById('no-questions').style.display = 'block';
+                container.innerHTML = '';
+                return;
+            }
+
+            document.getElementById('no-questions').style.display = 'none';
+            container.innerHTML = '';
+
+            questions.forEach(question => {
+                const div = document.createElement('div');
+                div.className = 'question-item';
+
+                let typeDisplay = '';
+                switch (question.question_type) {
+                    case 'text': typeDisplay = 'Texte court'; break;
+                    case 'textarea': typeDisplay = 'Texte long'; break;
+                    case 'multiple_choice': typeDisplay = 'Choix multiple'; break;
+                    case 'rating': typeDisplay = 'Évaluation'; break;
+                }
+
+                div.innerHTML = `
+                    <div class="question-info">
+                        <h4>${question.question_text}</h4>
+                        <p>Type: ${typeDisplay} | ${question.required ? 'Obligatoire' : 'Optionnel'}</p>
+                    </div>
+                    <button class="delete-btn" onclick="deleteQuestion(${question.id})">Supprimer</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Ajouter une question
+        document.getElementById('add-question-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = {
+                question_text: formData.get('question_text'),
+                question_type: formData.get('question_type'),
+                options: formData.get('question_type') === 'multiple_choice' ?
+                    formData.get('options').split('\n').filter(opt => opt.trim()) : null,
+                required: formData.get('required') === 'on',
+                order_index: 0
+            };
+
+            console.log('Envoi des données:', data);
+
+            try {
+                const response = await fetch('/questionnaire/admin/questions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                console.log('Réponse du serveur:', response.status, response.statusText);
+
+                if (response.ok) {
+                    e.target.reset();
+                    loadQuestions();
+                    alert('Question ajoutée avec succès');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Erreur du serveur:', errorText);
+                    alert('Erreur lors de l\'ajout de la question: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                alert('Erreur de connexion: ' + error.message);
+            }
+        });
+
+        // Gérer l'affichage des options pour les choix multiples
+        document.getElementById('question-type').addEventListener('change', function() {
+            const optionsGroup = document.getElementById('options-group');
+            optionsGroup.style.display = this.value === 'multiple_choice' ? 'block' : 'none';
+        });
+
+        // Supprimer une question
+        async function deleteQuestion(questionId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette question ? Toutes les réponses associées seront supprimées.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/questionnaire/admin/questions/${questionId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadQuestions();
+                    alert('Question supprimée avec succès');
+                } else {
+                    alert('Erreur lors de la suppression');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Charger les données au démarrage
+        loadResponses();
+    </script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des Questionnaires - The Circles of Silence</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #1c1c1c;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d4af37;
+            margin-bottom: 30px;
+        }
+
+        .create-section {
+            background: #2b2b2b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .create-section h2 {
+            margin-top: 0;
+            color: #d4af37;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #444;
+            color: #eee;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: #8a6d3b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #b08b4f;
+        }
+
+        .questionnaires-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .questionnaire-card {
+            background: #2b2b2b;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .questionnaire-card.inactive {
+            border-left-color: #dc3545;
+            opacity: 0.7;
+        }
+
+        .questionnaire-card h3 {
+            margin-top: 0;
+            color: #d4af37;
+        }
+
+        .questionnaire-card p {
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .questionnaire-meta {
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .questionnaire-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-active {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-inactive {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Gestion des Questionnaires</h1>
+
+        <!-- Créer un nouveau questionnaire -->
+        <div class="create-section">
+            <h2>Créer un nouveau questionnaire</h2>
+            <form id="create-questionnaire-form">
+                <div class="form-group">
+                    <label for="title">Titre du questionnaire *</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description (optionnel)</label>
+                    <textarea id="description" name="description"></textarea>
+                </div>
+
+                <button type="submit" class="btn">Créer le questionnaire</button>
+            </form>
+        </div>
+
+        <!-- Liste des questionnaires -->
+        <h2>Questionnaires existants</h2>
+        <div id="questionnaires-container" class="questionnaires-grid">
+            <!-- Les questionnaires seront chargés ici -->
+        </div>
+
+        <div id="no-questionnaires" style="text-align: center; color: #888; display: none;">
+            Aucun questionnaire créé pour le moment.
+        </div>
+
+        <a href="/dashboard.html" class="back-link">← Retour au dashboard</a>
+    </div>
+
+    <script>
+        // Charger les questionnaires
+        async function loadQuestionnaires() {
+            try {
+                const response = await fetch('/questionnaire/list');
+                if (response.ok) {
+                    const questionnaires = await response.json();
+                    displayQuestionnaires(questionnaires);
+                } else {
+                    const errorText = await response.text();
+                    console.error('Erreur chargement questionnaires:', errorText);
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+            }
+        }
+
+        function displayQuestionnaires(questionnaires) {
+            const container = document.getElementById('questionnaires-container');
+            const noQuestionnaires = document.getElementById('no-questionnaires');
+
+            if (questionnaires.length === 0) {
+                container.innerHTML = '';
+                noQuestionnaires.style.display = 'block';
+                return;
+            }
+
+            noQuestionnaires.style.display = 'none';
+            container.innerHTML = '';
+
+            questionnaires.forEach(questionnaire => {
+                const card = document.createElement('div');
+                card.className = `questionnaire-card ${questionnaire.is_active ? '' : 'inactive'}`;
+
+                const statusBadge = questionnaire.is_active ?
+                    '<span class="status-badge status-active">ACTIF</span>' :
+                    '<span class="status-badge status-inactive">INACTIF</span>';
+
+                card.innerHTML = `
+                    <h3>${questionnaire.title} ${statusBadge}</h3>
+                    <p>${questionnaire.description || 'Aucune description'}</p>
+                    <div class="questionnaire-meta">
+                        Créé le ${new Date(questionnaire.created_at).toLocaleDateString()}
+                    </div>
+                    <div class="questionnaire-actions">
+                        <button class="btn-small btn-primary" onclick="manageQuestionnaire(${questionnaire.id})">
+                            Gérer les questions
+                        </button>
+                        <button class="btn-small ${questionnaire.is_active ? 'btn-warning' : 'btn-success'}"
+                                onclick="toggleQuestionnaire(${questionnaire.id})">
+                            ${questionnaire.is_active ? 'Désactiver' : 'Activer'}
+                        </button>
+                        <button class="btn-small btn-info" onclick="testQuestionnaire(${questionnaire.id})">
+                            🧪 Tester
+                        </button>
+                        <button class="btn-small btn-danger" onclick="deleteQuestionnaire(${questionnaire.id})">
+                            Supprimer
+                        </button>
+                        <button class="btn-small btn-success" onclick="copyLink(${questionnaire.id})">
+                            Copier le lien
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Créer un questionnaire
+        document.getElementById('create-questionnaire-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = {
+                title: formData.get('title'),
+                description: formData.get('description')
+            };
+
+            try {
+                const response = await fetch('/questionnaire/admin/questionnaires', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    e.target.reset();
+                    await loadQuestionnaires();
+                    alert('Questionnaire créé avec succès !');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Erreur création:', errorText);
+                    alert('Erreur lors de la création du questionnaire: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                alert('Erreur de connexion: ' + error.message);
+            }
+        });
+
+        // Gérer les questions d'un questionnaire
+        function manageQuestionnaire(id) {
+            window.location.href = `/questionnaire/admin/questionnaire?id=${id}`;
+        }
+
+        // Tester un questionnaire (l'ouvrir pour y répondre)
+        function testQuestionnaire(id) {
+            window.open(`/questionnaire/${id}`, '_blank', 'width=900,height=700');
+        }
+
+        // Activer/désactiver un questionnaire
+        async function toggleQuestionnaire(id) {
+            try {
+                const response = await fetch(`/questionnaire/admin/questionnaire/${id}/toggle`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    loadQuestionnaires();
+                } else {
+                    alert('Erreur lors de la modification du statut');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur de connexion');
+            }
+        }
+
+        // Supprimer un questionnaire
+        async function deleteQuestionnaire(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce questionnaire ? Toutes les questions et réponses associées seront supprimées.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/questionnaire/admin/questionnaire/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadQuestionnaires();
+                    alert('Questionnaire supprimé avec succès');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Erreur suppression:', errorText);
+                    alert('Erreur lors de la suppression: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                alert('Erreur de connexion: ' + error.message);
+            }
+        }
+
+        // Copier le lien du questionnaire
+        function copyLink(id) {
+            const link = `${window.location.origin}/questionnaire/${id}`;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Lien copié dans le presse-papiers :\n' + link);
+            }).catch(() => {
+                // Fallback pour les navigateurs qui ne supportent pas clipboard API
+                const textArea = document.createElement('textarea');
+                textArea.value = link;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Lien copié dans le presse-papiers :\n' + link);
+            });
+        }
+
+        // Charger les questionnaires au démarrage
+        loadQuestionnaires();
+    </script>
+</body>
+</html>

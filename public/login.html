@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 100px;
+    }
+
+    form {
+      border: 1px solid #ccc;
+      padding: 20px;
+      width: 250px;
+    }
+
+    input, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <form method="POST" action="/auth/login">
+    <h2>Connexion</h2>
+    <input name="username" placeholder="Nom d'utilisateur" required />
+    <input name="password" type="password" placeholder="Mot de passe" required />
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <!-- REGISTER -->
+  <form method="POST" action="/auth/register">
+    <h2>Inscription</h2>
+    <input name="username" placeholder="Nom d'utilisateur" required />
+    <input name="password" type="password" placeholder="Mot de passe" required />
+    <button type="submit">Créer un compte</button>
+  </form>
+
+</body>
+</html>

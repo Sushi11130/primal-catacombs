@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mon Blog Personnel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f8f9fa;
+    }
+
+    .header {
+      background: #2c3e50;
+      color: white;
+      padding: 2rem 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .site-title h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .site-title p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .main-content {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 3rem;
+    }
+
+    .content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .sidebar {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      height: fit-content;
+    }
+
+    .sidebar h3 {
+      color: #333;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 0.5rem;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar a {
+      color: #666;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      color: #667eea;
+    }
+
+    .section {
+      display: block;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .article-preview {
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .article-preview:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .article-preview h3 {
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    .article-preview h3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .article-preview .meta {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-preview .tags {
+      margin-bottom: 1rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .article-preview .read-more {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .article-preview .read-more:hover {
+      text-decoration: underline;
+    }
+
+    .article-content {
+      background: #f8f9fa;
+      padding: 2rem;
+      border-radius: 10px;
+      margin-top: 2rem;
+    }
+
+    .article-content .meta {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .project-card {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #28a745;
+      transition: transform 0.3s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .project-card h3 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-card p {
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .tech-stack {
+      font-weight: 600;
+      color: #28a745;
+    }
+
+    .newsletter {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .newsletter h3 {
+      margin-bottom: 1rem;
+    }
+
+    .newsletter input {
+      width: 70%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 25px;
+      margin-right: 1rem;
+      font-size: 1rem;
+    }
+
+    .newsletter button {
+      padding: 0.8rem 2rem;
+      background: white;
+      color: #667eea;
+      border: none;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .newsletter button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .social-links a {
+      color: #666;
+      text-decoration: none;
+      font-size: 1.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .social-links a:hover {
+      color: #667eea;
+    }
+
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+    }
+
+    /* BOUTON INVISIBLE */
+    #secret-login {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      opacity: 0.05;
+      background: transparent;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .header-content {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      nav ul {
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-content">
+      <div class="site-title">
+        <h1>Tech & Vie Quotidienne</h1>
+        <p>Explorations numériques et réflexions personnelles sur notre monde connecté</p>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#" onclick="showSection('home')">Accueil</a></li>
+          <li><a href="#" onclick="showSection('about')">À propos</a></li>
+          <li><a href="#" onclick="showSection('articles')">Articles</a></li>
+          <li><a href="#" onclick="showSection('projects')">Projets</a></li>
+          <li><a href="#" onclick="showSection('contact')">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="content">
+
+    <section id="home" class="section">
+      <article>
+        <h2>Bienvenue sur mon blog</h2>
+        <p>Bonjour et bienvenue sur Tech & Vie Quotidienne ! Ce blog est un espace personnel où je partage mes réflexions sur la vie, la technologie, le développement web, et divers sujets qui m'intéressent profondément. Ici, vous trouverez des articles techniques, des analyses sociétales, des tutoriels pratiques et des réflexions philosophiques sur notre monde numérique en constante évolution.</p>
+
+        <h3>Ce que vous trouverez ici</h3>
+        <p>Ce blog est né d'une passion pour la technologie et d'une volonté de comprendre les impacts profonds que les innovations numériques ont sur notre société. Chaque article est le fruit d'une recherche approfondie, d'expériences personnelles et d'une réflexion critique sur les enjeux contemporains.</p>
+
+        <p>Que vous soyez développeur chevronné, étudiant curieux, entrepreneur innovant ou simplement passionné par les nouvelles technologies, vous trouverez ici du contenu adapté à votre niveau et à vos intérêts. J'aborde des sujets variés allant du développement web moderne aux questions éthiques posées par l'intelligence artificielle.</p>
+
+        <h3>Ma philosophie</h3>
+        <p>Je crois fermement que la technologie doit servir l'humanité, pas l'inverse. C'est pourquoi j'accorde une importance particulière aux aspects éthiques, sociaux et environnementaux de l'innovation. Chaque avancée technologique apporte son lot de défis et d'opportunités, et il est crucial d'en comprendre les implications pour mieux les maîtriser.</p>
+
+        <p>Mon objectif est de démystifier la technologie, de rendre accessible des concepts complexes, et d'encourager une réflexion critique sur notre rapport au numérique. Parce que comprendre la technologie, c'est aussi comprendre notre futur.</p>
+
+        <h3>Comment naviguer sur ce blog</h3>
+        <ul>
+          <li><strong>Articles</strong> : Mes publications principales, avec analyses approfondies et tutoriels détaillés</li>
+          <li><strong>Projets</strong> : Présentation de mes réalisations techniques et expérimentations</li>
+          <li><strong>À propos</strong> : Mon parcours, mes motivations et ma vision</li>
+          <li><strong>Contact</strong> : Comment me joindre pour collaborations ou questions</li>
+        </ul>
+
+        <p>N'hésitez pas à explorer les différentes sections, à commenter les articles qui vous intéressent, et à partager vos propres réflexions. Ce blog est un espace d'échange et de dialogue autant qu'un lieu de partage de connaissances.</p>
+
+        <p>Prêt à plonger dans l'univers fascinant de la technologie ? Commençons par découvrir mes derniers articles !</p>
+      </article>
+    </section>
+
+    <section id="about" class="section hidden">
+      <article>
+        <h2>À propos de moi</h2>
+        <p>Bonjour ! Je m'appelle Alex, et je suis un passionné d'informatique, de technologie et d'innovation numérique. Ce blog est le reflet de mes explorations quotidiennes dans le monde fascinant du développement web, des nouvelles technologies et de leurs impacts sur notre société moderne.</p>
+
+        <h3>Mon parcours</h3>
+        <p>Mon aventure dans l'informatique a commencé il y a plusieurs années avec une simple curiosité pour comprendre comment fonctionnaient les ordinateurs. Ce qui n'était au départ qu'un hobby est rapidement devenu une véritable passion, me conduisant à étudier l'informatique de manière approfondie.</p>
+
+        <p>Après avoir obtenu mon diplôme en informatique, j'ai travaillé dans diverses entreprises technologiques, allant des startups innovantes aux grandes corporations. Ces expériences m'ont permis de découvrir les multiples facettes du monde numérique : du développement frontend au backend, en passant par la gestion de projet et l'architecture système.</p>
+
+        <h3>Mes intérêts</h3>
+        <p>Je suis particulièrement intéressé par :</p>
+        <ul>
+          <li><strong>Développement web moderne</strong> : React, Vue.js, Node.js, et les dernières tendances en matière de frameworks et d'outils</li>
+          <li><strong>Intelligence artificielle</strong> : Les applications pratiques de l'IA et ses implications éthiques</li>
+          <li><strong>Jeux vidéo</strong> : Leur évolution technologique et leur impact culturel</li>
+          <li><strong>Innovation technologique</strong> : Les objets connectés, la réalité virtuelle, et les nouvelles interfaces homme-machine</li>
+          <li><strong>Éthique numérique</strong> : La protection des données, la vie privée, et l'impact social des technologies</li>
+        </ul>
+
+        <h3>Pourquoi ce blog ?</h3>
+        <p>Dans un monde où la technologie évolue à une vitesse fulgurante, il est essentiel de prendre du recul et d'analyser les changements en cours. Ce blog est mon espace de réflexion et de partage, où je tente de démystifier des concepts complexes et d'encourager une approche critique des innovations technologiques.</p>
+
+        <p>Je crois que la technologie doit être au service de l'humanité, et non l'inverse. C'est pourquoi j'accorde une importance particulière aux aspects humains, sociaux et environnementaux de l'innovation. Chaque article est l'occasion d'explorer ces questions et de partager mes découvertes avec vous.</p>
+
+        <h3>Mes objectifs</h3>
+        <ul>
+          <li><strong>Éduquer</strong> : Rendre accessible des concepts techniques complexes</li>
+          <li><strong>Informer</strong> : Partager les dernières tendances et innovations</li>
+          <li><strong>Réfléchir</strong> : Encourager une pensée critique sur l'impact des technologies</li>
+          <li><strong>Communiquer</strong> : Créer un espace d'échange et de dialogue</li>
+        </ul>
+
+        <h3>Contact et collaborations</h3>
+        <p>Je suis toujours ouvert aux collaborations intéressantes, aux projets innovants et aux discussions enrichissantes. N'hésitez pas à me contacter si vous partagez mes intérêts ou si vous souhaitez échanger sur des sujets technologiques.</p>
+
+        <p>Vous pouvez me suivre sur les réseaux sociaux pour rester informé de mes dernières publications et découvertes. Merci de votre visite, et j'espère que vous trouverez dans ce blog matière à réflexion et à inspiration !</p>
+      </article>
+    </section>
+
+    <section id="articles" class="section hidden">
+      <article>
+        <h2>Derniers articles</h2>
+
+        <div class="article-preview">
+          <h3><a href="#" onclick="showArticle('web-dev')">Les avantages du développement web moderne</a></h3>
+          <p class="meta">Publié le 15 décembre 2024 • Développement Web</p>
+          <p>Le développement web moderne permet de créer des sites interactifs, rapides et accessibles sur tous les appareils. Découvrez les outils qui révolutionnent notre façon de coder...</p>
+          <a href="#" onclick="showArticle('web-dev')" class="read-more">Lire la suite →</a>
+        </div>
+
+        <div class="article-preview">
+          <h3><a href="#" onclick="showArticle('programming')">Mes expériences avec les langages de programmation</a></h3>
+          <p class="meta">Publié le 10 décembre 2024 • Programmation</p>
+          <p>Un parcours personnel à travers différents langages, des premiers pas avec HTML jusqu'aux défis complexes du développement full-stack...</p>
+          <a href="#" onclick="showArticle('programming')" class="read-more">Lire la suite →</a>
+        </div>
+
+        <div class="article-preview">
+          <h3><a href="#" onclick="showArticle('future-tech')">Réflexions sur l'avenir de la technologie</a></h3>
+          <p class="meta">Publié le 5 décembre 2024 • Technologie</p>
+          <p>L'IA, la robotique et les objets connectés transforment notre quotidien. Quels impacts sur notre société et comment s'y adapter ?</p>
+          <a href="#" onclick="showArticle('future-tech')" class="read-more">Lire la suite →</a>
+        </div>
+
+        <div class="article-preview">
+          <h3><a href="#" onclick="showArticle('gaming')">L'impact des jeux vidéo sur la société moderne</a></h3>
+          <p class="meta">Publié le 1er décembre 2024 • Jeux Vidéo</p>
+          <p>Du simple divertissement à l'outil éducatif, les jeux vidéo ont évolué et influencent notre culture de manière profonde...</p>
+          <a href="#" onclick="showArticle('gaming')" class="read-more">Lire la suite →</a>
+        </div>
+
+        <div id="article-content" class="hidden">
+          <div id="web-dev" class="article-content hidden">
+            <h3>Les avantages du développement web moderne</h3>
+            <p class="meta">Publié le 15 décembre 2024 • Développement Web</p>
+            <p>Le développement web moderne permet de créer des sites interactifs, rapides et accessibles sur tous les appareils. Grâce aux frameworks comme React, Vue.js ou Angular, les développeurs peuvent construire des applications complexes avec une efficacité remarquable.</p>
+            <p>Les outils de build modernes comme Webpack, Vite ou Parcel automatisent les tâches répétitives et optimisent les performances. L'utilisation de CSS-in-JS, TypeScript et des architectures component-based révolutionne notre façon de coder.</p>
+            <p>Ces technologies ne cessent d'évoluer, offrant toujours plus de possibilités créatives tout en simplifiant le développement.</p>
+          </div>
+          <div id="programming" class="article-content hidden">
+            <h3>Mes expériences avec les langages de programmation</h3>
+            <p class="meta">Publié le 10 décembre 2024 • Programmation</p>
+            <p>J'ai commencé par des langages simples comme HTML et Scratch, ce qui m'a aidé à comprendre la logique de programmation de base. Ces premiers pas m'ont donné confiance et m'ont fait découvrir le plaisir de résoudre des problèmes par le code.</p>
+            <p>Ensuite, j'ai exploré des langages plus complexes comme JavaScript, Python et Java. Chaque langage apporte sa propre philosophie et ses cas d'usage spécifiques. JavaScript m'a fasciné par sa versatilité, Python par sa simplicité, et Java par sa robustesse.</p>
+            <p>Chaque langage enseigné quelque chose d'unique, contribuant à forger ma vision globale de la programmation.</p>
+          </div>
+          <div id="future-tech" class="article-content hidden">
+            <h3>Réflexions sur l'avenir de la technologie</h3>
+            <p class="meta">Publié le 5 décembre 2024 • Technologie</p>
+            <p>La technologie va continuer à transformer notre quotidien, avec l'IA, la robotique et les objets connectés de plus en plus présents. Cette évolution rapide soulève des questions cruciales sur notre adaptation à ces changements.</p>
+            <p>Les progrès en intelligence artificielle ouvrent des perspectives fascinantes mais aussi inquiétantes. Comment maintenir notre humanité face à des machines de plus en plus intelligentes ? Quels emplois seront créés ou détruits ?</p>
+            <p>Il est essentiel de réfléchir aux implications éthiques et sociales de ces avancées technologiques pour les générations futures.</p>
+          </div>
+          <div id="gaming" class="article-content hidden">
+            <h3>L'impact des jeux vidéo sur la société moderne</h3>
+            <p class="meta">Publié le 1er décembre 2024 • Jeux Vidéo</p>
+            <p>Les jeux vidéo ont évolué du simple divertissement à un phénomène culturel majeur. Ils influencent notre société de multiples façons, souvent sous-estimées.</p>
+            <p>En tant qu'outil éducatif, ils développent la logique, la coordination et même les compétences sociales dans les jeux multijoueurs. Ils créent des communautés virtuelles où les joueurs du monde entier se rassemblent autour d'intérêts communs.</p>
+            <p>Cependant, ils soulèvent aussi des questions sur l'addiction, la violence et l'isolement social. L'équilibre entre bénéfices et risques reste un défi permanent.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="projects" class="section hidden">
+      <article>
+        <h2>Mes Projets</h2>
+        <p>Voici une sélection de mes projets personnels et professionnels. Chaque projet représente une opportunité d'apprentissage et d'innovation, utilisant les dernières technologies et meilleures pratiques du développement.</p>
+
+        <h3>Projets Web</h3>
+        <div class="project-card">
+          <h3>Application de Gestion de Tâches</h3>
+          <p>Une application complète de gestion de tâches avec interface moderne et fonctionnalités avancées. Permet de créer, organiser et suivre des tâches individuelles ou collaboratives avec un système de notifications en temps réel.</p>
+          <p>Le projet inclut une API REST robuste, une authentification sécurisée, et une interface utilisateur intuitive développée avec les dernières technologies frontend.</p>
+          <p class="tech-stack">Technologies : React, Node.js, Express, MongoDB, Socket.io, JWT</p>
+        </div>
+
+        <div class="project-card">
+          <h3>Site E-commerce</h3>
+          <p>Plateforme de commerce électronique complète avec panier d'achat, système de paiement sécurisé, et interface d'administration. Le site gère l'inventaire, les commandes, les paiements et l'expédition de manière automatisée.</p>
+          <p>Particularité : architecture microservices avec conteneurisation Docker et déploiement cloud automatisé.</p>
+          <p class="tech-stack">Technologies : PHP, Laravel, MySQL, Stripe API, Docker, AWS</p>
+        </div>
+
+        <div class="project-card">
+          <h3>Blog Personnel</h3>
+          <p>Ce site web même ! Un blog technique moderne avec système de gestion de contenu personnalisé. Fonctionnalités incluant la publication d'articles, commentaires, optimisation SEO, et responsive design.</p>
+          <p>Le projet démontre une approche full-stack avec séparation claire entre frontend et backend, et utilisation de bonnes pratiques de développement.</p>
+          <p class="tech-stack">Technologies : HTML5, CSS3, JavaScript, Node.js, Express, SQLite</p>
+        </div>
+
+        <h3>Projets Mobile</h3>
+        <div class="project-card">
+          <h3>Application Fitness Tracker</h3>
+          <p>Application mobile native pour le suivi d'activités sportives. Intègre GPS, capteurs de mouvement, et synchronisation avec applications de santé populaires. Fonctionnalités de suivi des objectifs et statistiques détaillées.</p>
+          <p>Inclut une API backend pour la synchronisation des données entre appareils et la génération de rapports personnalisés.</p>
+          <p class="tech-stack">Technologies : React Native, Firebase, Node.js, Chart.js</p>
+        </div>
+
+        <h3>Projets Open Source</h3>
+        <div class="project-card">
+          <h3>Framework CSS Utility</h3>
+          <p>Framework CSS utilitaire léger et personnalisable inspiré de Tailwind CSS. Fournit des classes utilitaires pour le styling rapide et cohérent des interfaces web, avec système de thème personnalisable.</p>
+          <p>Disponible sur GitHub avec documentation complète et communauté active de contributeurs.</p>
+          <p class="tech-stack">Technologies : SCSS, JavaScript, NPM, GitHub Actions</p>
+        </div>
+
+        <h3>Projets Académiques</h3>
+        <div class="project-card">
+          <h3>Système de Gestion Universitaire</h3>
+          <p>Application web complète pour la gestion d'une université : inscriptions, notes, emploi du temps, bibliothèques. Développée dans le cadre d'un projet de fin d'études avec équipe de 4 développeurs.</p>
+          <p>Mise en place de méthodologies agiles, tests unitaires et d'intégration, et documentation technique complète.</p>
+          <p class="tech-stack">Technologies : Java, Spring Boot, PostgreSQL, Angular, Docker</p>
+        </div>
+
+        <h3>Contact pour Collaborations</h3>
+        <p>Je suis toujours intéressé par de nouveaux projets passionnants et des collaborations avec d'autres développeurs. Si vous avez une idée de projet ou souhaitez discuter d'une opportunité, n'hésitez pas à me contacter !</p>
+      </article>
+    </section>
+
+    <section id="contact" class="section hidden">
+      <article>
+        <h2>Contact</h2>
+        <p>Je suis toujours ravi d'entrer en contact avec des personnes partageant mes intérêts pour la technologie, le développement, et l'innovation. Que vous souhaitiez discuter d'un projet collaboratif, poser une question technique, ou simplement échanger sur les dernières tendances technologiques, n'hésitez pas à me contacter.</p>
+
+        <h3>Coordonnées</h3>
+        <ul>
+          <li><strong>Email :</strong> contact@example.com (réponse sous 24-48h)</li>
+          <li><strong>Localisation :</strong> Paris, France</li>
+          <li><strong>Disponibilité :</strong> Du lundi au vendredi, 9h-18h CET</li>
+        </ul>
+
+        <h3>Réseaux sociaux</h3>
+        <p>Pour rester informé de mes dernières publications, découvertes et réflexions :</p>
+        <div class="social-links" style="margin: 1rem 0;">
+          <a href="#" title="GitHub">🐙 GitHub</a>
+          <a href="#" title="LinkedIn">💼 LinkedIn</a>
+          <a href="#" title="Twitter">🐦 Twitter</a>
+          <a href="#" title="Instagram">📷 Instagram</a>
+        </div>
+
+        <h3>Types de collaborations</h3>
+        <p>Je suis ouvert à différents types d'échanges :</p>
+        <ul>
+          <li><strong>Projets freelance</strong> : Développement web, applications mobiles, consulting technique</li>
+          <li><strong>Collaborations créatives</strong> : Articles invités, podcasts, vidéos éducatives</li>
+          <li><strong>Mentorat</strong> : Accompagnement de développeurs juniors ou étudiants</li>
+          <li><strong>Conférences</strong> : Interventions sur les thèmes de la tech et de l'innovation</li>
+          <li><strong>Recherche</strong> : Études sur l'impact social des technologies</li>
+        </ul>
+
+        <h3>Comment me contacter efficacement</h3>
+        <p>Pour obtenir une réponse rapide et pertinente :</p>
+        <ol>
+          <li><strong>Soyez spécifique</strong> : Décrivez clairement votre demande ou question</li>
+          <li><strong>Fournissez un contexte</strong> : Mentionnez comment vous avez trouvé ce blog</li>
+          <li><strong>Indiquez vos délais</strong> : Si vous avez une urgence ou un projet avec deadline</li>
+          <li><strong>Précisez le format préféré</strong> : Email, appel vidéo, ou rencontre physique</li>
+        </ol>
+
+        <h3>Confidentialité et respect</h3>
+        <p>Toutes les communications sont confidentielles et traitées avec le plus grand respect. Je m'engage à répondre à tous les messages reçus, même si je ne peux pas toujours accepter de nouvelles collaborations.</p>
+
+        <p>Je crois en l'importance de créer des espaces d'échange positifs et constructifs dans le monde de la technologie. Votre message pourrait être le début d'une belle collaboration ou d'une amitié professionnelle !</p>
+
+        <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 10px;">
+          <h4>💡 Conseil</h4>
+          <p>Si vous êtes développeur ou entrepreneur, pensez à préciser dans votre message quels sont vos langages de programmation préférés et vos projets en cours. Cela m'aidera à mieux comprendre votre profil et à vous proposer des collaborations pertinentes.</p>
+        </div>
+      </article>
+    </section>
+
+    </div>
+
+    <aside class="sidebar">
+      <div>
+        <h3>Articles récents</h3>
+        <ul>
+          <li><a href="#" onclick="showArticle('web-dev')">Les avantages du développement web moderne</a></li>
+          <li><a href="#" onclick="showArticle('programming')">Mes expériences avec les langages de programmation</a></li>
+          <li><a href="#" onclick="showArticle('future-tech')">Réflexions sur l'avenir de la technologie</a></li>
+          <li><a href="#" onclick="showArticle('gaming')">L'impact des jeux vidéo sur la société moderne</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Catégories</h3>
+        <ul>
+          <li><a href="#" onclick="showSection('articles')">Développement Web</a></li>
+          <li><a href="#" onclick="showSection('articles')">Programmation</a></li>
+          <li><a href="#" onclick="showSection('articles')">Technologie</a></li>
+          <li><a href="#" onclick="showSection('articles')">Jeux Vidéo</a></li>
+          <li><a href="#" onclick="showSection('projects')">Projets</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>À propos</h3>
+        <p>Développeur passionné partageant ses découvertes et réflexions sur le monde numérique. Passionné par les nouvelles technologies et leur impact sur notre société.</p>
+        <div class="social-links">
+          <a href="#" title="GitHub">🐙</a>
+          <a href="#" title="LinkedIn">💼</a>
+          <a href="#" title="Twitter">🐦</a>
+          <a href="#" title="Instagram">📷</a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Tech & Vie Quotidienne - Tous droits réservés</p>
+  </footer>
+
+  <!-- Zone invisible -->
+  <div id="secret-login"></div>
+
+  <!-- Modal de sécurité -->
+  <div id="security-modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8);">
+    <div style="background-color: white; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 300px; text-align: center; border-radius: 8px;">
+      <h3>Accès Restreint</h3>
+      <p>Quel est le nom de cette communauté secrète ?</p>
+      <input type="text" id="security-answer" style="width: 80%; padding: 8px; margin: 10px 0;" />
+      <br>
+      <button onclick="checkSecurityAnswer()" style="padding: 8px 16px; margin-top: 10px;">Valider</button>
+      <button onclick="closeSecurityModal()" style="padding: 8px 16px; margin-top: 10px; margin-left: 10px;">Annuler</button>
+    </div>
+  </div>
+
+  <script>
+    function showSection(sectionId) {
+      const sections = document.querySelectorAll('.section');
+      sections.forEach(section => section.classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+    }
+
+    function showArticle(articleId) {
+      const articles = document.querySelectorAll('.article-content');
+      articles.forEach(article => article.classList.add('hidden'));
+      document.getElementById(articleId).classList.remove('hidden');
+      document.getElementById('article-content').classList.remove('hidden');
+    }
+
+    function checkSecurityAnswer() {
+      const answer = document.getElementById('security-answer').value.trim().toLowerCase();
+      if (answer === 'primal catacombs') {
+        window.location.href = "/login.html";
+      } else {
+        alert('Réponse incorrecte. Accès refusé.');
+        closeSecurityModal();
+      }
+    }
+
+    function closeSecurityModal() {
+      document.getElementById('security-modal').style.display = 'none';
+    }
+
+    document.getElementById("secret-login").addEventListener("click", () => {
+      document.getElementById('security-modal').style.display = 'block';
+      document.getElementById('security-answer').focus();
+    });
+  </script>
+
+</body>
+</html>

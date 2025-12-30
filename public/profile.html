@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Complétez votre profil</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #1c1c1c;
+      color: #eee;
+    }
+
+    form {
+      border: 1px solid #ccc;
+      padding: 20px;
+      width: 300px;
+      background: #2b2b2b;
+      border-radius: 5px;
+    }
+
+    input, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    input {
+      background: #444;
+      color: #eee;
+    }
+
+    button {
+      background: #8a6d3b;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #b08b4f;
+    }
+  </style>
+</head>
+<body>
+
+  <form method="POST" action="/auth/profile">
+    <h2>Complétez votre profil</h2>
+    <input name="firstname" placeholder="Prénom" required />
+    <input name="lastname" placeholder="Nom" required />
+    <input name="age" type="number" placeholder="Âge" required />
+    <button type="submit">Enregistrer</button>
+  </form>
+
+</body>
+</html>
