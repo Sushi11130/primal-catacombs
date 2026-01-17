@@ -302,6 +302,10 @@ router.post("/admin/questionnaires", requireAuth, requireMaster, (req, res) => {
         console.error('Erreur SQL création questionnaire:', err);
         return res.status(500).send("Erreur création questionnaire");
       }
+
+      // Log la création du questionnaire
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [createdBy, `questionnaire_created_${this.lastID}`]);
+
       res.json({ success: true, questionnaireId: this.lastID });
     }
   );
@@ -375,6 +379,32 @@ router.delete("/admin/questionnaire/:id", requireAuth, requireMaster, (req, res)
   });
 });
 
+// PUT admin/questionnaire/:id - modifier un questionnaire
+router.put("/admin/questionnaire/:id", requireAuth, requireMaster, (req, res) => {
+  const questionnaireId = req.params.id;
+  const { title, description } = req.body;
+
+  if (!title) {
+    return res.status(400).send("Le titre du questionnaire est requis");
+  }
+
+  db.run(
+    "UPDATE questionnaires SET title = ?, description = ? WHERE id = ?",
+    [title, description || null, questionnaireId],
+    (err) => {
+      if (err) {
+        console.error('Erreur mise à jour questionnaire:', err);
+        return res.status(500).send("Erreur mise à jour questionnaire");
+      }
+
+      // Log la modification du questionnaire
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, `questionnaire_modified_${questionnaireId}`]);
+
+      res.json({ success: true });
+    }
+  );
+});
+
 // PUT admin/questionnaire/:id/toggle - activer/désactiver un questionnaire
 router.put("/admin/questionnaire/:id/toggle", requireAuth, requireMaster, (req, res) => {
   const questionnaireId = req.params.id;
@@ -387,6 +417,11 @@ router.put("/admin/questionnaire/:id/toggle", requireAuth, requireMaster, (req, 
 
     db.run("UPDATE questionnaires SET is_active = ? WHERE id = ?", [newStatus, questionnaireId], (err) => {
       if (err) return res.status(500).send("Erreur mise à jour statut");
+
+      // Log l'activation/désactivation du questionnaire
+      const action = newStatus ? `questionnaire_activated_${questionnaireId}` : `questionnaire_deactivated_${questionnaireId}`;
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, action]);
+
       res.json({ success: true, is_active: newStatus });
     });
   });

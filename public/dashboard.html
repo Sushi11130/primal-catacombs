@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>The Circles of Silence - Dashboard</title>
+<title>Primal Catacombs - Dashboard</title>
 <style>
   body {
     margin: 0;
@@ -245,11 +245,33 @@
       display: none;
     }
 
+    /* Logs styles */
+    .log-filter-btn {
+      padding: 8px 16px;
+      border: 1px solid #555;
+      background: #444;
+      color: #ccc;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .log-filter-btn:hover {
+      background: #555;
+      color: #fff;
+    }
+
+    .log-filter-btn.active {
+      background: #8a6d3b;
+      color: white;
+      border-color: #8a6d3b;
+    }
+
 </style>
 </head>
 <body>
 
-<header>THE CIRCLES OF SILENCE</header>
+<header>PRIMAL CATACOMBS</header>
 
 <nav>
   <a onclick="showTab('home')">Accueil</a>
@@ -258,7 +280,8 @@
   <a onclick="showTab('library')">Bibliothèque</a>
   <a onclick="showTab('profile')">Profil</a>
   <a id="settings-tab" class="hidden" onclick="showTab('settings')">Paramètres</a>
-  <a id="private-tab" class="hidden" onclick="showTab('private')">Privé</a>
+  <a id="private-tab" class="hidden" onclick="showTab('private')">Fichiers</a>
+  <a id="user-files-tab" class="hidden" onclick="showTab('user-files')">Fichiers Users</a>
   <a id="anonymous-tab" class="hidden" onclick="showTab('anonymous')">Messages Anonymes</a>
   <a id="users-tab" class="hidden" onclick="showTab('users')">Utilisateurs</a>
   <a id="logs-tab" class="hidden" onclick="showTab('logs')">Logs</a>
@@ -288,8 +311,8 @@
 
     <!-- Accueil -->
     <div id="home">
-      <h2>Bienvenue dans The Circles of Silence</h2>
-      <p>Bienvenue dans The Circles of Silence, une communauté underground dédiée aux passionnés d'exploration, de stratégie et d'aventures numériques. Ici, nous partageons des connaissances, des stratégies et des expériences dans un environnement sécurisé et privé.</p>
+      <h2>Bienvenue dans Primal Catacombs</h2>
+      <p>Bienvenue dans Primal Catacombs, une communauté underground dédiée aux passionnés d'exploration, de stratégie et d'aventures numériques. Ici, nous partageons des connaissances, des stratégies et des expériences dans un environnement sécurisé et privé.</p>
       <p>Notre plateforme offre un espace d'échange confidentiel où les membres peuvent discuter, collaborer et découvrir de nouvelles perspectives dans un monde numérique en constante évolution.</p>
 
       <h3>Fonctionnalités Disponibles</h3>
@@ -307,8 +330,8 @@
           <p>Gérez votre identité avec des pseudos et des informations personnelles sécurisées.</p>
         </div>
         <div style="flex: 1 1 250px; background: #333; padding: 15px; border-radius: 5px;">
-          <h4>Administration</h4>
-          <p>Un système d'administration avancé pour gérer la communauté efficacement.</p>
+          <h4>Espaces Personnels</h4>
+          <p>Créez vos propres dossiers et fichiers dans un espace privé et sécurisé.</p>
         </div>
       </div>
 
@@ -349,7 +372,7 @@
       Seulement des absences.</p>
 
       <h3>La Reconnaissance</h3>
-      <p>The Circles of Silence n'a pas été fondée.<br>
+      <p>Primal Catacombs n'a pas été fondée.<br>
       Elle a été reconnue.</p>
       <p>À un moment indéterminé, certains ont compris que le silence pouvait être structuré.<br>
       Que l’ombre pouvait avoir une forme.<br>
@@ -387,7 +410,7 @@
     <div id="rules" class="hidden">
       <h2>Règles</h2>
       <p>-1ère règle:
-         Ne jamais parler de The Circles of Silence.
+         Ne jamais parler de Primal Catacombs.
       </p>
       <p>-2ème règle:
          Ne jamais divulguer d'informations personnelles.
@@ -399,7 +422,7 @@
          Ne jamais contredire la pensée de quiconque.
       </p>
       <p>-5ème règle:
-         Lorsque l'on rentre dans l'organisme The Circles of Silence, on en sort jamais.
+         Lorsque l'on rentre dans l'organisme Primal Catacombs, on en sort jamais.
       </p>
     </div>
 
@@ -535,7 +558,7 @@
       <h2>DISCLAIMER</h2>
       <div style="background: #2b2b2b; padding: 20px; border-radius: 8px; border-left: 4px solid #d4af37; margin: 20px 0;">
         <p style="font-size: 1.1em; line-height: 1.6; color: #eee;">
-          <strong>The Circles of Silence est une œuvre de fiction.</strong><br><br>
+          <strong>Primal Catacombs est une œuvre de fiction.</strong><br><br>
           Toute ressemblance avec des organisations réelles est purement fortuite.<br><br>
           Ce site est une expérience narrative, artistique et technique.<br><br>
           <em>Aucune croyance, idéologie ou organisation réelle n'est promue.</em>
@@ -601,18 +624,45 @@
       </div>
     </div>
 
-    <!-- Privé -->
+    <!-- Fichiers Privés -->
     <div id="private" class="hidden">
-      <h2>Fichiers Privés</h2>
-      <div id="private-nav">
-        <button onclick="goUpFolder()">⬆ Remonter</button>
-        <button onclick="createFolder()">Créer un dossier</button>
-        <button onclick="createFile()">Créer un fichier</button>
-        <button onclick="createSpreadsheet()">📊 Créer un tableau</button>
-        <button onclick="uploadImage()">📸 Uploader une image</button>
+      <h2>📁 Mes Fichiers</h2>
+      <div id="private-nav" style="margin-bottom: 20px;">
+        <button onclick="goUpFolder()" style="margin-right: 10px; padding: 8px 15px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer;">⬆ Remonter</button>
+        <button onclick="createFolder()" style="margin-right: 10px; padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">📁 Nouveau dossier</button>
+        <button onclick="createFile()" style="margin-right: 10px; padding: 8px 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">📄 Nouveau fichier</button>
+        <button onclick="uploadImage()" style="padding: 8px 15px; background: #e83e8c; color: white; border: none; border-radius: 5px; cursor: pointer;">📸 Ajouter photo</button>
       </div>
-      <div id="private-path">Racine</div>
+      <div id="private-path" style="margin-bottom: 15px; padding: 10px; background: #2b2b2b; border-radius: 5px;">📂 Racine</div>
       <div id="private-items"></div>
+    </div>
+
+    <!-- Fichiers des utilisateurs (Admin seulement) -->
+    <div id="user-files" class="hidden">
+      <h2>Fichiers des Utilisateurs</h2>
+
+      <!-- Sélection d'utilisateur -->
+      <div style="background: #2b2b2b; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>👤 Sélectionner un utilisateur</h3>
+        <div style="display: flex; gap: 15px; align-items: center; margin-top: 15px;">
+          <select id="user-select" style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #555; background: #444; color: #eee;">
+            <option value="">Choisir un utilisateur...</option>
+          </select>
+          <button onclick="loadUserFiles()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">📁 Voir ses fichiers</button>
+        </div>
+        <div id="selected-user-info" style="margin-top: 15px; padding: 10px; background: #333; border-radius: 5px; display: none;">
+          <strong>Fichiers de :</strong> <span id="selected-user-name"></span>
+        </div>
+      </div>
+
+      <!-- Zone d'affichage des fichiers -->
+      <div id="user-files-content" style="display: none;">
+        <div id="user-files-nav" style="margin-bottom: 20px;">
+          <button onclick="goUpUserFolder()" style="margin-right: 10px; padding: 8px 15px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer;">⬆ Remonter</button>
+          <span id="user-files-path" style="color: #ccc;">📂 Racine</span>
+        </div>
+        <div id="user-files-items"></div>
+      </div>
     </div>
 
     <!-- Paramètres -->
@@ -648,9 +698,10 @@
           <p>Chargement des paramètres...</p>
         </div>
 
-        <div style="margin-top: 20px;">
+      <div style="margin-top: 20px;">
+          <button onclick="resetGeneralChat()" style="background: #ff6b6b; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">🗑️ Réinitialiser le Chat Général</button>
           <button onclick="resetSettings()" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Réinitialiser tous les paramètres</button>
-          <p style="color: #ccc; font-size: 0.8em; margin-top: 10px;">⚠️ Cette action remettra tous les paramètres à leurs valeurs par défaut.</p>
+          <p style="color: #ccc; font-size: 0.8em; margin-top: 10px;">⚠️ <strong>Réinitialiser le chat :</strong> Supprime tous les messages du chat général de façon permanente.<br>⚠️ <strong>Réinitialiser les paramètres :</strong> Remet tous les paramètres à leurs valeurs par défaut.</p>
         </div>
       </div>
     </div>
@@ -658,19 +709,79 @@
     <!-- Profil -->
     <div id="profile" class="hidden">
       <h2>Mon Profil</h2>
-      <form id="profile-form">
-        <label>Pseudo: <input name="pseudo" id="profile-pseudo" /></label><br>
-        <label>Prénom: <input name="firstname" id="profile-firstname" /></label><br>
-        <label>Nom: <input name="lastname" id="profile-lastname" /></label><br>
-        <label>Âge: <input name="age" type="number" id="profile-age" /></label><br>
-        <button type="submit">Mettre à jour</button>
-      </form>
+
+      <!-- Informations personnelles -->
+      <div style="background: #2b2b2b; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>Informations personnelles</h3>
+        <form id="profile-form">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <label>Pseudo: <input name="pseudo" id="profile-pseudo" /></label>
+            <label>Âge: <input name="age" type="number" id="profile-age" /></label>
+            <label>Prénom: <input name="firstname" id="profile-firstname" /></label>
+            <label>Nom: <input name="lastname" id="profile-lastname" /></label>
+          </div>
+          <button type="submit" style="background: #28a745;">Mettre à jour les informations</button>
+        </form>
+      </div>
+
+      <!-- Changement de mot de passe -->
+      <div style="background: #2b2b2b; padding: 20px; border-radius: 8px;">
+        <h3>Changer le mot de passe</h3>
+        <form id="password-form">
+          <div style="display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 15px;">
+            <label>Mot de passe actuel: <input type="password" id="current-password" required /></label>
+            <label>Nouveau mot de passe: <input type="password" id="new-password" required /></label>
+            <label>Confirmer le mot de passe: <input type="password" id="confirm-password" required /></label>
+          </div>
+          <button type="submit" style="background: #dc3545;">Changer le mot de passe</button>
+        </form>
+      </div>
     </div>
 
     <!-- Logs -->
     <div id="logs" class="hidden">
-      <h2>Logs des connexions</h2>
-      <ul id="logs-list"></ul>
+      <h2>Logs du système</h2>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+        <div style="flex: 1;">
+          <h3>Filtrer par type</h3>
+          <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <button onclick="showLogType('all')" id="log-all-btn" class="log-filter-btn active">Tous les logs</button>
+            <button onclick="showLogType('connection')" id="log-connection-btn" class="log-filter-btn">Connexions</button>
+            <button onclick="showLogType('general')" id="log-general-btn" class="log-filter-btn">Général</button>
+          </div>
+        </div>
+
+        <div style="flex: 1;">
+          <h3>Recherche</h3>
+          <input type="text" id="log-search" placeholder="Rechercher dans les logs..." style="width: 100%; padding: 8px; background: #444; color: #eee; border: 1px solid #555; border-radius: 4px;" onkeyup="filterLogs()">
+        </div>
+      </div>
+
+      <div id="logs-container">
+        <ul id="logs-list"></ul>
+      </div>
+
+      <div id="no-logs" style="text-align: center; color: #888; display: none;">
+        Aucun log trouvé.
+      </div>
+
+      <!-- Actions sur les logs (Maître uniquement) -->
+      <div id="logs-actions" style="display: none; margin-top: 20px; padding: 15px; background: #2b2b2b; border-radius: 8px;">
+        <h3>Actions sur les logs</h3>
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+          <button onclick="resetAllLogs()" style="background: #ff6b6b; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            🗑️ Réinitialiser tous les logs
+          </button>
+          <button onclick="deleteSelectedLogs()" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            🗑️ Supprimer les logs sélectionnés
+          </button>
+        </div>
+        <p style="color: #ccc; font-size: 0.8em; margin-top: 10px;">
+          ⚠️ <strong>Réinitialiser :</strong> Supprime tous les logs définitivement.<br>
+          ⚠️ <strong>Supprimer sélectionnés :</strong> Utilisez les cases à cocher pour sélectionner des logs spécifiques.
+        </p>
+      </div>
     </div>
 
     <!-- Admin -->
@@ -694,7 +805,7 @@
 <!-- Modal for user details -->
 <div id="user-modal" class="modal">
   <div class="modal-content">
-    <span class="close" onclick="closeModal()">&times;</span>
+    <span class="close" onclick="closeUserModal()">&times;</span>
     <h2 id="user-title">Détails utilisateur</h2>
     <div id="status-circles" style="margin-bottom:10px;"></div>
     <p><strong>Nom d'utilisateur:</strong> <span id="user-username"></span></p>
@@ -761,11 +872,15 @@
 <script>
   // Onglets
   function showTab(tab){
-    ["home","general","chat","library","settings","profile","private","anonymous","polls","admin","users","logs","history","rules","presentation","triangular","allsections"].forEach(id=>{
+    console.log('showTab appelé avec:', tab);
+    ["home","general","chat","library","settings","profile","private","user-files","anonymous","polls","admin","users","logs","history","rules","presentation","triangular","allsections"].forEach(id=>{
       document.getElementById(id).classList.add("hidden");
     });
     document.getElementById(tab).classList.remove("hidden");
-    if(tab==='users') loadUsers();
+    if(tab==='users') {
+      console.log('Appel de loadUsers()');
+      loadUsers();
+    }
     if(tab==='profile') loadProfile();
     if(tab==='logs') loadLogs();
     if(tab==='admin') loadAdminConversations();
@@ -805,6 +920,7 @@
           document.getElementById("logs-tab").classList.remove("hidden");
           document.getElementById("anonymous-tab").classList.remove("hidden");
           document.getElementById("private-tab").classList.remove("hidden");
+          document.getElementById("user-files-tab").classList.remove("hidden");
           document.getElementById("settings-tab").classList.remove("hidden");
           document.getElementById('create-poll').style.display = 'block';
           document.getElementById("master-shortcuts").classList.remove("hidden");
@@ -813,12 +929,14 @@
           document.getElementById("maitre-btn").style.display = 'inline-block';
 
         } else if(userRole === 'père'){
-          // Père : accès Père uniquement
+          // Père : accès Père uniquement + fichiers personnels
+          document.getElementById("private-tab").classList.remove("hidden");
           document.getElementById("pere-btn").style.display = 'inline-block';
           document.getElementById("maitre-btn").style.display = 'none';
 
         } else {
-          // Frère : accès minimal
+          // Frère : accès minimal + fichiers personnels
+          document.getElementById("private-tab").classList.remove("hidden");
           document.getElementById("pere-btn").style.display = 'none';
           document.getElementById("maitre-btn").style.display = 'none';
         }
@@ -847,6 +965,183 @@
     document.getElementById('online-members').textContent = stats.online;
   }
   loadStats();
+
+  // Fonctions pour l'onglet "Fichiers Users" (Admin seulement)
+  let currentUserFolderId = null;
+
+  async function loadUsersForFiles() {
+    const res = await fetch('/admin/users');
+    if (!res.ok) return;
+
+    const users = await res.json();
+    const select = document.getElementById('user-select');
+    select.innerHTML = '<option value="">Choisir un utilisateur...</option>';
+
+    users.forEach(user => {
+      const option = document.createElement('option');
+      option.value = user.id;
+      option.textContent = `${user.pseudo} (${user.role})`;
+      select.appendChild(option);
+    });
+  }
+
+  async function loadUserFiles() {
+    const userId = document.getElementById('user-select').value;
+    if (!userId) {
+      alert('Veuillez sélectionner un utilisateur');
+      return;
+    }
+
+    // Charger les informations de l'utilisateur
+    const userSelect = document.getElementById('user-select');
+    const selectedOption = userSelect.options[userSelect.selectedIndex];
+    document.getElementById('selected-user-name').textContent = selectedOption.textContent;
+    document.getElementById('selected-user-info').style.display = 'block';
+
+    // Charger les fichiers de l'utilisateur
+    await loadUserPrivateFiles(userId, null);
+    document.getElementById('user-files-content').style.display = 'block';
+  }
+
+  async function loadUserPrivateFiles(userId, folderId) {
+    const url = folderId ? `/admin/user-files/${userId}?folder_id=${folderId}` : `/admin/user-files/${userId}`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      alert('Erreur chargement fichiers utilisateur');
+      return;
+    }
+
+    const data = await res.json();
+    const itemsDiv = document.getElementById('user-files-items');
+    itemsDiv.innerHTML = '';
+
+    // Charger les dossiers
+    data.folders.forEach(f => {
+      const div = document.createElement('div');
+      div.style = 'margin-bottom:10px; padding:10px; background:#333; border-radius:5px; cursor:pointer;';
+      div.innerHTML = `📁 ${f.name}`;
+      div.onclick = () => navigateToUserFolder(userId, f.id);
+      itemsDiv.appendChild(div);
+    });
+
+    // Charger les fichiers texte
+    data.files.forEach(f => {
+      const div = document.createElement('div');
+      div.style = 'margin-bottom:10px; padding:10px; background:#2b2b2b; border-radius:5px; cursor:pointer;';
+      div.innerHTML = `📄 ${f.filename}`;
+      div.onclick = () => viewUserFile(f.id);
+      itemsDiv.appendChild(div);
+    });
+
+    // Charger les images
+    data.images.forEach(img => {
+      const div = document.createElement('div');
+      div.style = 'margin-bottom:10px; padding:10px; background:#2b2b2b; border-radius:5px; display: inline-block; margin-right: 10px;';
+      div.innerHTML = `
+        <div style="text-align: center;">
+          <img src="/uploads/private/${img.filename}" style="max-width: 150px; max-height: 150px; border-radius: 5px; cursor: pointer;" alt="${img.original_name}" onclick="openImage('/uploads/private/${img.filename}')" /><br>
+          <small>${img.original_name}</small>
+        </div>
+      `;
+      itemsDiv.appendChild(div);
+    });
+
+    currentUserFolderId = folderId;
+    document.getElementById('user-files-path').textContent = folderId ? `Dossier ${folderId}` : '📂 Racine';
+  }
+
+  function navigateToUserFolder(userId, folderId) {
+    loadUserPrivateFiles(userId, folderId);
+  }
+
+  function goUpUserFolder() {
+    if (currentUserFolderId !== null) {
+      // Pour simplifier, on retourne à la racine
+      const userId = document.getElementById('user-select').value;
+      loadUserPrivateFiles(userId, null);
+    }
+  }
+
+  async function viewUserFile(fileId) {
+    // Ouvrir le fichier en lecture seule
+    const res = await fetch(`/admin/private-files/${fileId}`);
+    if (!res.ok) {
+      alert('Erreur chargement fichier');
+      return;
+    }
+
+    const file = await res.json();
+
+    // Afficher le contenu dans une popup
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9); z-index: 10000; display: flex;
+      align-items: center; justify-content: center; cursor: pointer;
+    `;
+
+    const content = document.createElement('div');
+    content.style.cssText = `
+      background: #2b2b2b; padding: 20px; border-radius: 8px; max-width: 90%; max-height: 90%; overflow: auto;
+    `;
+
+    // Fonction pour fermer la modal
+    const closeModal = () => {
+      if (document.body.contains(modal)) {
+        document.body.removeChild(modal);
+      }
+    };
+
+    // Fermer en cliquant sur le fond
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    };
+
+    if (file.file_type === 'spreadsheet') {
+      const data = JSON.parse(file.content || '{"rows":0,"cols":0,"data":[]}');
+      let tableHtml = '<table style="border-collapse: collapse; margin: 20px 0; color: #eee;">';
+      for (let row = 0; row < data.rows; row++) {
+        tableHtml += '<tr>';
+        for (let col = 0; col < data.cols; col++) {
+          const value = data.data[row] && data.data[row][col] ? data.data[row][col] : '';
+          tableHtml += `<td style="border: 1px solid #555; padding: 5px; min-width: 80px;">${value}</td>`;
+        }
+        tableHtml += '</tr>';
+      }
+      tableHtml += '</table>';
+
+      content.innerHTML = `
+        <h3 style="margin-top: 0; color: #eee;">${file.filename} (Lecture seule)</h3>
+        ${tableHtml}
+        <button onclick="closeModal()" style="margin-top: 20px; padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">Fermer</button>
+      `;
+    } else {
+      content.innerHTML = `
+        <h3 style="margin-top: 0; color: #eee;">${file.filename} (Lecture seule)</h3>
+        <pre style="background: #1a1a1a; padding: 15px; border-radius: 5px; color: #eee; white-space: pre-wrap; max-height: 400px; overflow-y: auto;">${file.content}</pre>
+        <button onclick="closeModal()" style="margin-top: 20px; padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">Fermer</button>
+      `;
+    }
+
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+  }
+
+  // Charger les utilisateurs au démarrage si admin
+  async function initializeUserFilesTab() {
+    const profileRes = await fetch("/auth/profile");
+    if (profileRes.ok) {
+      const profile = await profileRes.json();
+      if (profile.role === 'maître') {
+        loadUsersForFiles();
+      }
+    }
+  }
+
+  // Appeler au démarrage
+  initializeUserFilesTab();
 
   // Chat
   let selectedConvId = null;
@@ -960,9 +1255,15 @@
   // Utilisateurs
   let currentUserId = null;
   async function loadUsers(){
+    console.log('loadUsers appelé');
     const res=await fetch("/admin/users");
-    if(res.status!==200) return;
+    console.log('Réponse loadUsers:', res.status);
+    if(res.status!==200) {
+      console.log('Erreur chargement utilisateurs:', res.status);
+      return;
+    }
     const users = await res.json();
+    console.log('Utilisateurs chargés:', users);
     const list = document.getElementById("user-list");
     list.innerHTML="";
     users.forEach(u=>{
@@ -972,14 +1273,22 @@
       li.style.cursor="pointer";
       list.appendChild(li);
     });
+    console.log('Utilisateurs affichés:', users.length);
   }
 
   async function showUserDetails(userId){
+    console.log('showUserDetails appelé avec userId:', userId);
     currentUserId = userId;
     const res = await fetch(`/admin/users/${userId}`);
-    if(res.status!==200) return alert("Erreur chargement utilisateur");
+    console.log('Réponse showUserDetails:', res.status);
+    if(res.status!==200) {
+      console.log('Erreur chargement utilisateur:', res.status);
+      return alert("Erreur chargement utilisateur");
+    }
     const data = await res.json();
+    console.log('Données utilisateur reçues:', data);
     const user = data.user;
+    console.log('Utilisateur:', user);
 
     // Populate circles
     const circlesDiv = document.getElementById('status-circles');
@@ -999,21 +1308,71 @@
       circlesDiv.appendChild(circle);
     }
 
-    document.getElementById("user-username").textContent = user.username;
-    document.getElementById("user-pseudo-input").value = user.pseudo || "";
-    document.getElementById("user-firstname-input").value = user.firstname || "";
-    document.getElementById("user-lastname-input").value = user.lastname || "";
-    document.getElementById("user-age-input").value = user.age || "";
-    document.getElementById("user-role-select").value = user.role;
-    document.getElementById("user-banned").checked = user.banned;
-    document.getElementById("user-comments").value = user.comments || "";
-
+    // Afficher d'abord la modal
     document.getElementById("user-modal").style.display = "block";
-  }
+    console.log('Modal affichée');
 
-  function closeModal(){
-    document.getElementById("user-modal").style.display = "none";
+    // Puis remplir les éléments
+    console.log('Remplissage des éléments...');
+    try {
+      console.log('Tentative de remplissage user-username...');
+      const usernameElement = document.getElementById("user-username");
+      if (usernameElement) {
+        usernameElement.textContent = user.username;
+        console.log('user-username rempli');
+      } else {
+        console.error('Element user-username non trouvé');
+      }
+
+      console.log('Tentative de remplissage user-password...');
+      const passwordElement = document.getElementById("user-password");
+      if (passwordElement) {
+        passwordElement.textContent = user.password || "";
+        console.log('user-password rempli');
+      } else {
+        console.error('Element user-password non trouvé');
+      }
+
+      console.log('Tentative de remplissage user-pseudo-input...');
+      document.getElementById("user-pseudo-input").value = user.pseudo || "";
+      console.log('user-pseudo-input rempli');
+
+      console.log('Tentative de remplissage user-firstname-input...');
+      document.getElementById("user-firstname-input").value = user.firstname || "";
+      console.log('user-firstname-input rempli');
+
+      console.log('Tentative de remplissage user-lastname-input...');
+      document.getElementById("user-lastname-input").value = user.lastname || "";
+      console.log('user-lastname-input rempli');
+
+      console.log('Tentative de remplissage user-age-input...');
+      document.getElementById("user-age-input").value = user.age || "";
+      console.log('user-age-input rempli');
+
+      console.log('Tentative de remplissage user-role-select...');
+      document.getElementById("user-role-select").value = user.role;
+      console.log('user-role-select rempli');
+
+      console.log('Tentative de remplissage user-banned...');
+      document.getElementById("user-banned").checked = user.banned;
+      console.log('user-banned rempli');
+
+      console.log('Tentative de remplissage user-comments...');
+      document.getElementById("user-comments").value = user.comments || "";
+      console.log('user-comments rempli');
+
+    console.log('Éléments remplis avec succès');
+  } catch (error) {
+    console.error('Erreur remplissage éléments:', error);
+    console.error('Stack trace:', error.stack);
+    alert('Erreur lors du remplissage de la modal: ' + error.message);
   }
+}
+
+function closeUserModal(){
+  console.log('Fermeture modal utilisateur');
+  document.getElementById("user-modal").style.display = "none";
+}
 
   async function saveUserDetails(){
     const pseudo = document.getElementById("user-pseudo-input").value;
@@ -1072,18 +1431,159 @@
     alert("Profil mis à jour");
   });
 
+  document.getElementById("password-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const currentPassword = document.getElementById("current-password").value;
+    const newPassword = document.getElementById("new-password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+
+    // Validation côté client
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      alert("Tous les champs sont requis");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      alert("Le nouveau mot de passe et sa confirmation ne correspondent pas");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      alert("Le nouveau mot de passe doit contenir au moins 6 caractères");
+      return;
+    }
+
+    try {
+      const response = await fetch("/auth/change-password", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword
+        })
+      });
+
+      if (response.ok) {
+        alert("Mot de passe changé avec succès !");
+        // Réinitialiser le formulaire
+        e.target.reset();
+      } else {
+        const error = await response.text();
+        alert("Erreur: " + error);
+      }
+    } catch (error) {
+      console.error("Erreur:", error);
+      alert("Erreur de connexion");
+    }
+  });
+
+  let currentLogType = 'all';
+
+  function showLogType(type) {
+    currentLogType = type;
+
+    // Update button styles
+    document.querySelectorAll('.log-filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.getElementById(`log-${type}-btn`).classList.add('active');
+
+    loadLogs();
+  }
+
+  async function resetAllLogs() {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer TOUS les logs ? Cette action est IRRÉVERSIBLE.')) return;
+
+    try {
+      const response = await fetch('/admin/reset-logs', { method: 'POST' });
+      if (response.ok) {
+        alert('Tous les logs ont été supprimés !');
+        loadLogs();
+      } else {
+        alert('Erreur lors de la suppression des logs');
+      }
+    } catch (error) {
+      console.error('Erreur:', error);
+      alert('Erreur de connexion');
+    }
+  }
+
+  async function deleteSelectedLogs() {
+    // Pour l'instant, on peut ajouter des checkboxes plus tard
+    alert('Fonctionnalité à implémenter : sélection de logs individuels');
+  }
+
+  function filterLogs() {
+    const searchTerm = document.getElementById('log-search').value.toLowerCase();
+    const logItems = document.querySelectorAll('#logs-list li');
+
+    logItems.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      if (text.includes(searchTerm)) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    // Update no logs message
+    const visibleItems = document.querySelectorAll('#logs-list li[style="display: block"]');
+    const noLogs = document.getElementById('no-logs');
+    if (visibleItems.length === 0 && logItems.length > 0) {
+      noLogs.style.display = 'block';
+    } else {
+      noLogs.style.display = 'none';
+    }
+  }
+
   // Logs
   async function loadLogs(){
+    console.log('Chargement des logs...');
     const res = await fetch("/admin/logs");
-    if(res.status!==200) return;
-    const logs = await res.json();
+    console.log('Réponse HTTP:', res.status);
+
+    if(res.status!==200) {
+      console.log('Erreur chargement logs:', res.status);
+      return;
+    }
+
+    const allLogs = await res.json();
+    console.log('Logs reçus:', allLogs);
+
+    // Filter logs by type
+    let filteredLogs = allLogs;
+    if (currentLogType === 'connection') {
+      filteredLogs = allLogs.filter(log => ['login', 'logout'].includes(log.action));
+    } else if (currentLogType === 'general') {
+      filteredLogs = allLogs.filter(log => !['login', 'logout'].includes(log.action));
+    }
+
+    console.log('Logs filtrés:', filteredLogs);
+
     const list = document.getElementById("logs-list");
+    const noLogs = document.getElementById('no-logs');
+
+    if (filteredLogs.length === 0) {
+      list.innerHTML = "";
+      noLogs.style.display = 'block';
+      console.log('Aucun log à afficher');
+      return;
+    }
+
+    noLogs.style.display = 'none';
     list.innerHTML = "";
-    logs.forEach(log=>{
+
+    filteredLogs.forEach(log=>{
       const li = document.createElement("li");
       li.textContent = `${log.pseudo} - ${log.action} - ${new Date(log.timestamp).toLocaleString()}`;
       list.appendChild(li);
     });
+
+    console.log('Logs affichés:', filteredLogs.length);
+
+    // Apply current search filter
+    filterLogs();
   }
 
   // Admin surveillance
@@ -1137,13 +1637,20 @@
   async function sendGeneralMessage(){
     const content = document.getElementById("general-content").value;
     if(!content) return;
-    await fetch("/chat/message", {
+
+    const response = await fetch("/chat/message", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({conversation_id:1,content})
     });
-    document.getElementById("general-content").value="";
-    loadGeneralMessages();
+
+    if(response.ok){
+      document.getElementById("general-content").value="";
+      loadGeneralMessages();
+    } else {
+      const errorText = await response.text();
+      alert("Erreur d'envoi: " + errorText);
+    }
   }
 
   // Sondages
@@ -1308,6 +1815,26 @@
     }
   }
 
+  async function resetGeneralChat(){
+    if(!confirm('Êtes-vous sûr de vouloir supprimer TOUS les messages du chat général ? Cette action est IRRÉVERSIBLE.')) return;
+
+    try {
+      const response = await fetch('/admin/reset-general-chat', {method: 'POST'});
+      if(response.ok){
+        alert('Chat général réinitialisé avec succès ! Tous les messages ont été supprimés.');
+        // Recharger les messages du chat général si on est sur cette page
+        if(document.getElementById('general').classList.contains('hidden') === false){
+          loadGeneralMessages();
+        }
+      } else {
+        alert('Erreur lors de la réinitialisation du chat');
+      }
+    } catch(error) {
+      console.error('Erreur réinitialisation chat:', error);
+      alert('Erreur de connexion');
+    }
+  }
+
   async function resetSettings(){
     if(!confirm('Êtes-vous sûr de vouloir réinitialiser tous les paramètres ?')) return;
 
@@ -1357,7 +1884,7 @@
     }
   }
 
-  // Fichiers privés
+  // Fichiers privés (espaces personnels isolés)
   let currentFileId = null;
   let currentFolderId = null;
   let folderHistory = []; // Historique des dossiers pour navigation
@@ -1594,8 +2121,6 @@
     modal.appendChild(content);
     document.body.appendChild(modal);
   }
-
-
 
   function editFile(id){
     currentFileId = id;
@@ -1842,11 +2367,6 @@
     }
   });
 
-  // Ouvrir les images en taille réelle
-  function openImage(src) {
-    window.open(src, '_blank', 'width=800,height=600');
-  }
-
   // Fonctionnalité de déplacement
   async function loadAvailableFolders() {
     try {
@@ -1943,7 +2463,7 @@
       } else if (itemType === 'image') {
         await moveImage(itemId, newFolderId || null);
       } else if (itemType === 'folder') {
-        await moveFolder(itemId, newFolderId || null);
+        await moveFolder(itemId, newParentId || null);
       }
     };
 
@@ -1971,6 +2491,32 @@
     modal.appendChild(closeBtn);
 
     document.body.appendChild(modal);
+  }
+
+  // Ouvrir les images en taille réelle
+  function openImage(src) {
+    console.log('Ouverture image:', src);
+    // Créer une lightbox au lieu d'une nouvelle fenêtre
+    const lightbox = document.createElement('div');
+    lightbox.style.cssText = `
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9); z-index: 10000; display: flex;
+      align-items: center; justify-content: center; cursor: pointer;
+    `;
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.style.cssText = 'max-width: 90%; max-height: 90%; object-fit: contain;';
+    img.onerror = () => {
+      console.error('Erreur chargement image:', src);
+      alert('Erreur de chargement de l\'image');
+      document.body.removeChild(lightbox);
+    };
+
+    lightbox.appendChild(img);
+    lightbox.onclick = () => document.body.removeChild(lightbox);
+
+    document.body.appendChild(lightbox);
   }
 </script>
 

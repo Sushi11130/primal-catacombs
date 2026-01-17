@@ -10,7 +10,7 @@ const SQLiteStore = require("connect-sqlite3")(session);
 // APP INIT
 // ===============================
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // ===============================
 // MIDDLEWARES GLOBAUX
@@ -26,7 +26,7 @@ app.use(
     store: new SQLiteStore({
       db: "sessions.sqlite",
     }),
-    secret: "super-secret-key-change-moi",
+    secret: process.env.SESSION_SECRET || "super-secret-key-change-moi",
     resave: false,
     saveUninitialized: false,
   })
@@ -38,8 +38,9 @@ app.use(express.static(path.join(__dirname, "public")));
 // Fichiers uploads (messages et autres)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Fichiers images privées - route spécifique pour les images privées
+// Fichiers images privées - route spécifique pour les images privées (inclut aussi uploads/ pour compatibilité)
 app.use('/uploads/private', express.static(path.join(__dirname, 'uploads/private')));
+app.use('/uploads/private', express.static(path.join(__dirname, 'uploads')));
 
 // ===============================
 // INITIALISATION BASE DE DONNÉES

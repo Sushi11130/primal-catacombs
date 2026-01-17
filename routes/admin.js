@@ -72,6 +72,10 @@ router.post("/users/:id/comments", (req, res) => {
     [comments, userId],
     (err) => {
       if (err) return res.status(500).send("Erreur mise à jour");
+
+      // Log la mise à jour des commentaires
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, `comments_updated_user_${userId}`]);
+
       res.send({ success: true });
     }
   );
@@ -157,6 +161,10 @@ router.post("/polls", (req, res) => {
     [question, JSON.stringify(options), req.session.user.id],
     function (err) {
       if (err) return res.status(500).send("Erreur création sondage");
+
+      // Log la création du sondage
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, `poll_created_${this.lastID}`]);
+
       res.send({ pollId: this.lastID });
     }
   );
@@ -292,20 +300,52 @@ router.post("/anonymous-message", upload.single('file'), (req, res) => {
   );
 });
 
-// Fichiers privés du maître
+// Espaces personnels isolés - Chaque utilisateur voit ses propres fichiers
 router.get("/private-items", (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   const folderId = req.query.folder_id || null;
+  const userId = req.session.user.id;
 
-  // Get folders and files in current folder
-  db.all("SELECT id, name FROM private_folders WHERE parent_id IS ?", [folderId], (err, folders) => {
+  // Get folders and files in current folder for this user
+  db.all("SELECT id, name FROM private_folders WHERE parent_id IS ? AND user_id = ?", [folderId, userId], (err, folders) => {
     if (err) return res.status(500).send("Erreur récupération dossiers");
-    db.all("SELECT id, filename FROM private_files WHERE folder_id IS ?", [folderId], (err, files) => {
+    db.all("SELECT id, filename, file_type FROM private_files WHERE folder_id IS ? AND user_id = ?", [folderId, userId], (err, files) => {
       if (err) return res.status(500).send("Erreur récupération fichiers");
       res.send({ folders, files });
+    });
+  });
+});
+
+// Accès admin aux fichiers d'un utilisateur spécifique
+router.get("/user-files/:userId", (req, res) => {
+  if (!req.session.user || req.session.user.role !== "maître") {
+    return res.status(403).send("Accès refusé - Admin requis");
+  }
+
+  const targetUserId = req.params.userId;
+  const folderId = req.query.folder_id || null;
+
+  // Récupérer les fichiers de l'utilisateur spécifique
+  db.all("SELECT id, filename, file_type FROM private_files WHERE folder_id IS ? AND user_id = ?", [folderId, targetUserId], (err, files) => {
+    if (err) return res.status(500).send("Erreur récupération fichiers");
+
+    // Récupérer les dossiers de l'utilisateur spécifique
+    db.all("SELECT id, name FROM private_folders WHERE parent_id IS ? AND user_id = ?", [folderId, targetUserId], (err, folders) => {
+      if (err) return res.status(500).send("Erreur récupération dossiers");
+
+      // Récupérer les images de l'utilisateur spécifique
+      db.all("SELECT id, filename, original_name FROM private_images WHERE folder_id IS ? AND user_id = ?", [folderId, targetUserId], (err, images) => {
+        if (err) return res.status(500).send("Erreur récupération images");
+
+        res.send({
+          files: files || [],
+          folders: folders || [],
+          images: images || []
+        });
+      });
     });
   });
 });
@@ -323,47 +363,138 @@ router.get("/private-files/:id", (req, res) => {
 });
 
 router.post("/private-folders", (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   const { name, parent_id } = req.body;
+  const userId = req.session.user.id;
   if (!name) return res.status(400).send("Nom requis");
 
+  // Vérifier que le dossier parent appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [parent_id] : [parent_id, userId];
+
+  if (parent_id) {
+    db.get(`SELECT id FROM private_folders WHERE ${whereClause}`, whereParams, (err, folder) => {
+      if (err || !folder) {
+        return res.status(403).send("Dossier parent non accessible");
+      }
+
+      // Créer le dossier
+      createFolder();
+    });
+  } else {
+    // Créer le dossier à la racine
+    createFolder();
+  }
+
+  function createFolder() {
+    db.run(
+      "INSERT INTO private_folders (name, parent_id, user_id) VALUES (?, ?, ?)",
+      [name, parent_id || null, userId],
+      function (err) {
+        if (err) {
+          console.error('Erreur création dossier:', err);
+          return res.status(500).send("Erreur création dossier");
+        }
+        res.send({ folderId: this.lastID });
+      }
+    );
+  }
+});
+
+router.put("/private-files/:id", (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
+  }
+
+  const { filename, content } = req.body;
+  const fileId = req.params.id;
+  const userId = req.session.user.id;
+
+  // Vérifier que le fichier appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [fileId] : [fileId, userId];
+
   db.run(
-    "INSERT INTO private_folders (name, parent_id) VALUES (?, ?)",
-    [name, parent_id || null],
-    function (err) {
-      if (err) return res.status(500).send("Erreur création dossier");
-      res.send({ folderId: this.lastID });
+    `UPDATE private_files SET filename = ?, content = ?, updated_at = datetime('now') WHERE ${whereClause}`,
+    [filename, content, ...whereParams],
+    (err) => {
+      if (err) {
+        return res.status(500).send("Erreur mise à jour fichier");
+      }
+      res.send({ success: true });
     }
   );
 });
 
+router.delete("/private-files/:id", (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
+  }
+
+  const fileId = req.params.id;
+  const userId = req.session.user.id;
+
+  // Vérifier que le fichier appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [fileId] : [fileId, userId];
+
+  db.run(`DELETE FROM private_files WHERE ${whereClause}`, whereParams, (err) => {
+    if (err) {
+      return res.status(500).send("Erreur suppression fichier");
+    }
+    res.send({ success: true });
+  });
+});
+
 router.post("/private-files", (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   const { filename, folder_id, content, file_type } = req.body;
+  const userId = req.session.user.id;
   if (!filename || !content) {
     return res.status(400).send("Nom et contenu requis");
   }
 
-  console.log('Route POST private-files - payload reçu:', { filename, folder_id, content: content.substring(0, 50) + '...', file_type });
+  // Vérifier que le folder_id appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [folder_id] : [folder_id, userId];
 
-  db.run(
-    "INSERT INTO private_files (filename, folder_id, content, file_type) VALUES (?, ?, ?, ?)",
-    [filename, folder_id || null, content, file_type || 'text'],
-    function (err) {
-      if (err) {
-        console.error('Erreur insertion fichier:', err);
-        return res.status(500).send("Erreur création fichier");
+  if (folder_id) {
+    db.get(`SELECT id FROM private_folders WHERE ${whereClause}`, whereParams, (err, folder) => {
+      if (err || !folder) {
+        return res.status(403).send("Dossier non accessible");
       }
-      console.log('Fichier créé avec ID:', this.lastID, 'et file_type:', file_type || 'text');
-      res.send({ fileId: this.lastID });
-    }
-  );
+
+      // Créer le fichier
+      createFile();
+    });
+  } else {
+    // Créer le fichier à la racine
+    createFile();
+  }
+
+  function createFile() {
+    console.log('Route POST private-files - payload reçu:', { filename, folder_id, content: content.substring(0, 50) + '...', file_type, userId });
+
+    db.run(
+      "INSERT INTO private_files (filename, folder_id, content, file_type, user_id) VALUES (?, ?, ?, ?, ?)",
+      [filename, folder_id || null, content, file_type || 'text', userId],
+      function (err) {
+        if (err) {
+          console.error('Erreur insertion fichier:', err);
+          return res.status(500).send("Erreur création fichier");
+        }
+
+        console.log('Fichier créé avec ID:', this.lastID, 'pour user:', userId);
+        res.send({ fileId: this.lastID });
+      }
+    );
+  }
 });
 
 router.put("/private-files/:id", (req, res) => {
@@ -415,6 +546,12 @@ router.delete("/private-folders/:id", (req, res) => {
 
 const imageUpload = multer({
   dest: path.join(__dirname, '../uploads/private/'),
+  filename: (req, file, cb) => {
+    // Générer un nom unique avec l'extension originale
+    const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const extension = path.extname(file.originalname);
+    cb(null, uniqueName + extension);
+  },
   fileFilter: (req, file, cb) => {
     // Accepter seulement les images
     if (file.mimetype.startsWith('image/')) {
@@ -429,8 +566,8 @@ const imageUpload = multer({
 });
 
 router.post("/private-images", upload.single('image'), (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   if (!req.file) {
@@ -440,30 +577,51 @@ router.post("/private-images", upload.single('image'), (req, res) => {
   const { folder_id } = req.body;
   const filename = req.file.filename;
   const originalName = req.file.originalname;
-  const createdBy = req.session.user.id;
+  const userId = req.session.user.id;
 
-  db.run(
-    "INSERT INTO private_images (filename, original_name, folder_id, created_by) VALUES (?, ?, ?, ?)",
-    [filename, originalName, folder_id || null, createdBy],
-    function(err) {
-      if (err) {
-        console.error('Erreur sauvegarde image:', err);
-        return res.status(500).send("Erreur sauvegarde image");
+  // Vérifier que le folder_id appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [folder_id] : [folder_id, userId];
+
+  if (folder_id) {
+    db.get(`SELECT id FROM private_folders WHERE ${whereClause}`, whereParams, (err, folder) => {
+      if (err || !folder) {
+        return res.status(403).send("Dossier non accessible");
       }
-      res.send({ imageId: this.lastID, filename });
-    }
-  );
+
+      // Upload l'image
+      uploadImage();
+    });
+  } else {
+    // Upload à la racine
+    uploadImage();
+  }
+
+  function uploadImage() {
+    db.run(
+      "INSERT INTO private_images (filename, original_name, folder_id, created_by, user_id) VALUES (?, ?, ?, ?, ?)",
+      [filename, originalName, folder_id || null, userId, userId],
+      function(err) {
+        if (err) {
+          console.error('Erreur sauvegarde image:', err);
+          return res.status(500).send("Erreur sauvegarde image");
+        }
+        res.send({ imageId: this.lastID, filename });
+      }
+    );
+  }
 });
 
-// Récupérer les images privées
+// Récupérer les images privées de l'utilisateur connecté
 router.get("/private-images", (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   const folderId = req.query.folder_id || null;
+  const userId = req.session.user.id;
 
-  db.all("SELECT * FROM private_images WHERE folder_id IS ? ORDER BY created_at DESC", [folderId], (err, images) => {
+  db.all("SELECT * FROM private_images WHERE folder_id IS ? AND user_id = ? ORDER BY created_at DESC", [folderId, userId], (err, images) => {
     if (err) return res.status(500).send("Erreur récupération images");
     res.send(images);
   });
@@ -471,14 +629,19 @@ router.get("/private-images", (req, res) => {
 
 // Supprimer une image privée
 router.delete("/private-images/:id", (req, res) => {
-  if (!req.session.user || req.session.user.role !== "maître") {
-    return res.status(403).send("Accès refusé");
+  if (!req.session.user) {
+    return res.status(401).send("Connectez-vous");
   }
 
   const imageId = req.params.id;
+  const userId = req.session.user.id;
+
+  // Vérifier que l'image appartient à l'utilisateur (ou à l'admin)
+  const whereClause = req.session.user.role === "maître" ? "id = ?" : "id = ? AND user_id = ?";
+  const whereParams = req.session.user.role === "maître" ? [imageId] : [imageId, userId];
 
   // Récupérer le nom du fichier avant suppression
-  db.get("SELECT filename FROM private_images WHERE id = ?", [imageId], (err, image) => {
+  db.get(`SELECT filename FROM private_images WHERE ${whereClause}`, whereParams, (err, image) => {
     if (err) return res.status(500).send("Erreur récupération image");
 
     if (image) {
@@ -493,7 +656,7 @@ router.delete("/private-images/:id", (req, res) => {
     }
 
     // Supprimer de la base de données
-    db.run("DELETE FROM private_images WHERE id = ?", [imageId], (err) => {
+    db.run(`DELETE FROM private_images WHERE ${whereClause}`, whereParams, (err) => {
       if (err) return res.status(500).send("Erreur suppression image");
       res.send({ success: true });
     });
@@ -533,6 +696,10 @@ router.put("/private-files/:id/move", (req, res) => {
     [folder_id || null, fileId],
     (err) => {
       if (err) return res.status(500).send("Erreur déplacement fichier");
+
+      // Log le déplacement du fichier
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, `private_file_moved_${fileId}`]);
+
       res.send({ success: true });
     }
   );
@@ -568,6 +735,78 @@ router.get("/private-folders", (req, res) => {
 });
 
 // Récupérer le parent d'un dossier
+// Récupérer les paramètres système
+router.get("/settings", (req, res) => {
+  db.get("SELECT * FROM system_settings WHERE id = 1", (err, settings) => {
+    if (err) return res.status(500).send("Erreur base de données");
+    res.send(settings || { disable_general_chat: false, disable_private_chats: false });
+  });
+});
+
+// Mettre à jour les paramètres système
+router.post("/settings", (req, res) => {
+  if (!req.session.user || req.session.user.role !== "maître") {
+    return res.status(403).send("Accès refusé");
+  }
+
+  const { key, value } = req.body;
+
+  if (key === 'disable_general_chat') {
+    db.run("UPDATE system_settings SET disable_general_chat = ? WHERE id = 1", [value ? 1 : 0], (err) => {
+      if (!err) {
+        const action = value ? 'general_chat_disabled' : 'general_chat_enabled';
+        db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, action]);
+      }
+    });
+  } else if (key === 'disable_private_chats') {
+    db.run("UPDATE system_settings SET disable_private_chats = ? WHERE id = 1", [value ? 1 : 0], (err) => {
+      if (!err) {
+        const action = value ? 'private_chats_disabled' : 'private_chats_enabled';
+        db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, action]);
+      }
+    });
+  }
+
+  res.send({ success: true });
+});
+
+// Réinitialiser tous les logs
+router.post("/reset-logs", (req, res) => {
+  if (!req.session.user || req.session.user.role !== "maître") {
+    return res.status(403).send("Accès refusé");
+  }
+
+  db.run("DELETE FROM user_logs", (err) => {
+    if (err) {
+      console.error('Erreur suppression logs:', err);
+      return res.status(500).send("Erreur lors de la suppression des logs");
+    }
+
+    console.log('Tous les logs supprimés par', req.session.user.username);
+    res.send({ success: true, message: "Tous les logs ont été supprimés" });
+  });
+});
+
+// Réinitialiser le chat général (supprimer tous les messages)
+router.post("/reset-general-chat", (req, res) => {
+  if (!req.session.user || req.session.user.role !== "maître") {
+    return res.status(403).send("Accès refusé");
+  }
+
+  db.run("DELETE FROM messages WHERE conversation_id = 1", (err) => {
+    if (err) {
+      console.error('Erreur suppression messages chat général:', err);
+      return res.status(500).send("Erreur lors de la suppression des messages");
+    }
+
+    // Log la réinitialisation du chat général
+    db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [req.session.user.id, 'general_chat_reset']);
+
+    console.log('Chat général réinitialisé par', req.session.user.username);
+    res.send({ success: true, message: "Chat général réinitialisé avec succès" });
+  });
+});
+
 router.get("/private-folders/:id/parent", (req, res) => {
   if (!req.session.user || req.session.user.role !== "maître") {
     return res.status(403).send("Accès refusé");

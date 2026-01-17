@@ -230,9 +230,53 @@ router.post("/update-profile", (req, res) => {
     [req.body.pseudo, firstname, lastname, age, userId],
     (err) => {
       if (err) return res.status(500).send("Erreur mise à jour profil");
+
+      // Log la mise à jour du profil
+      db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [userId, "profile_updated"]);
+
       res.send({ success: true });
     }
   );
+});
+
+// ===============================
+// CHANGE PASSWORD (for logged users)
+// ===============================
+router.post("/change-password", (req, res) => {
+  if (!req.session.user) return res.status(401).send("Connectez-vous");
+
+  const { current_password, new_password } = req.body;
+  const userId = req.session.user.id;
+
+  // Récupérer le mot de passe actuel de l'utilisateur
+  db.get("SELECT password FROM users WHERE id = ?", [userId], (err, user) => {
+    if (err) return res.status(500).send("Erreur base de données");
+
+    if (!user) return res.status(404).send("Utilisateur non trouvé");
+
+    // Vérifier que le mot de passe actuel est correct
+    const valid = bcrypt.compareSync(current_password, user.password);
+    if (!valid) {
+      return res.status(400).send("Mot de passe actuel incorrect");
+    }
+
+    // Hacher le nouveau mot de passe
+    const newHash = bcrypt.hashSync(new_password, 10);
+
+    // Mettre à jour le mot de passe
+    db.run(
+      "UPDATE users SET password = ? WHERE id = ?",
+      [newHash, userId],
+      (err) => {
+        if (err) return res.status(500).send("Erreur mise à jour mot de passe");
+
+        // Logger le changement de mot de passe
+        db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [userId, "password_changed"]);
+
+        res.send({ success: true });
+      }
+    );
+  });
 });
 
 // ===============================

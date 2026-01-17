@@ -134,6 +134,9 @@ router.post("/create", requireAuth, (req, res) => {
           stmt.run(convId, creator.id); // ajoute le créateur
           stmt.finalize();
 
+          // Log la création de conversation privée
+          db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [creator.id, `private_conversation_created_${convId}`]);
+
           res.send({ conversationId: convId });
         }
       );
@@ -193,6 +196,7 @@ router.post("/message", requireAuth, async (req, res) => {
 
     // Vérifier si le chat général est désactivé
     if (conversation_id == 1 && settings && settings.disable_general_chat) {
+      console.log('Chat général désactivé - Blocage du message de', user.username, 'dans conversation', conversation_id);
       return res.status(403).send("Le chat général est temporairement désactivé par l'administration");
     }
 
@@ -288,6 +292,10 @@ router.delete("/:conversation_id", requireAuth, (req, res) => {
           if (err) return res.status(500).send("Erreur suppression utilisateurs");
           db.run("DELETE FROM conversations WHERE id = ?", [conversation_id], (err) => {
             if (err) return res.status(500).send("Erreur suppression conversation");
+
+            // Log la suppression de conversation privée
+            db.run("INSERT INTO user_logs (user_id, action) VALUES (?, ?)", [user.id, `private_conversation_deleted_${conversation_id}`]);
+
             res.send({ success: true });
           });
         });
